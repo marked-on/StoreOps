@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>StoreOps Pro - Checklist & Serah Terima Operasional Toko</title>
+  <title>StoreOps Pro • CS77 - Checklist & Serah Terima Operasional Toko</title>
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -29,7 +29,6 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Custom Scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -39,12 +38,11 @@
       border-radius: 9999px;
     }
 
-    /* Footer Social Styling (Clean & Modern) */
     .social-footer-container {
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       color: #f8fafc;
       padding: 2rem 1rem 2.5rem;
-      margin-top: 2.5rem;
+      margin-top: 1.5rem;
       border-top-left-radius: 1.5rem;
       border-top-right-radius: 1.5rem;
       text-align: center;
@@ -117,7 +115,6 @@
       line-height: 1.5;
     }
 
-    /* Pulse Animation for Alarm/Reminder */
     @keyframes pulse-ring {
       0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
       70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
@@ -130,25 +127,56 @@
 </head>
 <body class="min-h-screen flex flex-col justify-between">
 
-  <!-- TOP HEADER & IDENTITAS TOKO -->
+  <!-- TOP HEADER: LOGO CS77 (KIRI ATAS) + PEWAKTU & PENGINGAT (KANAN ATAS) -->
   <header class="bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 text-white sticky top-0 z-30 shadow-lg">
-    <div class="max-w-3xl mx-auto px-4 py-3.5">
+    <div class="max-w-3xl mx-auto px-4 py-3">
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center text-xl shadow-inner">
-            <i class="fas fa-store"></i>
+        
+        <!-- KIRI ATAS: LOGO CS77 + JAM & STATUS -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="cs77LogoBox" onclick="triggerCs77LogoUpload()" title="Klik untuk upload/ganti logo CS77"
+            class="w-11 h-11 rounded-xl bg-white text-slate-900 font-black text-xs flex items-center justify-center shadow-md cursor-pointer overflow-hidden flex-shrink-0 border-2 border-amber-300">
+            <img id="cs77LogoImg" src="" alt="CS77 Logo" class="w-full h-full object-contain hidden">
+            <span id="cs77LogoFallback" class="tracking-tighter text-blue-800">CS77</span>
           </div>
-          <div>
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">StoreOps Checklist</h1>
-            <p class="text-xs text-blue-100 font-medium" id="liveClock">Memuat waktu...</p>
+          <input type="file" id="cs77LogoInput" accept="image/*" class="hidden" onchange="handleCs77LogoChange(event)">
+
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight truncate">StoreOps • CS77</h1>
+            <div class="flex flex-wrap items-center gap-1 mt-0.5">
+              <p class="text-[10px] sm:text-[11px] text-blue-100 font-medium" id="liveClock">Memuat waktu...</p>
+              <span id="timeStatusBadge" class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-white/20 text-white">
+                Status
+              </span>
+            </div>
           </div>
         </div>
 
-        <!-- Tombol Notifikasi Suara & Popup -->
-        <button id="btnToggleReminder" onclick="toggleReminderSystem()" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-md active:scale-95 transition">
-          <i class="fas fa-bell" id="bellIcon"></i>
-          <span id="reminderStatusText">Aktifkan Pengingat</span>
-        </button>
+        <!-- KANAN ATAS: PEWAKTU (STOPWATCH / COUNTDOWN) + PENGINGAT -->
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <div class="bg-slate-950/45 backdrop-blur border border-white/20 rounded-xl px-2.5 py-1.5 text-right">
+            <div id="headerTimerDisplay" class="font-mono text-xs sm:text-sm font-extrabold text-amber-300 leading-none">
+              00:00:00
+            </div>
+            <div class="flex items-center justify-end gap-2 mt-1 text-[10px]">
+              <button type="button" onclick="toggleHeaderStopwatch()" class="hover:text-emerald-300 font-bold" title="Start / Pause Pewaktu">
+                <i id="stopwatchIcon" class="fas fa-play"></i>
+              </button>
+              <button type="button" onclick="resetHeaderStopwatch()" class="hover:text-rose-300 font-bold" title="Reset Pewaktu">
+                <i class="fas fa-redo"></i>
+              </button>
+              <button type="button" onclick="openQuickCountdownModal()" class="hover:text-cyan-300 font-bold" title="Atur Countdown Menit">
+                <i class="fas fa-hourglass-half"></i>
+              </button>
+            </div>
+          </div>
+
+          <button id="btnToggleReminder" onclick="toggleReminderSystem()" class="p-2.5 sm:px-3 sm:py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition" title="Notifikasi Pengingat">
+            <i class="fas fa-bell" id="bellIcon"></i>
+            <span id="reminderStatusText" class="hidden md:inline">Aktifkan Pengingat</span>
+          </button>
+        </div>
+
       </div>
     </div>
   </header>
@@ -156,7 +184,54 @@
   <!-- MAIN CONTAINER -->
   <main class="max-w-3xl w-full mx-auto px-4 pt-4 flex-1 space-y-5">
 
-    <!-- CARD 1: IDENTITAS TEMPAT & PELAKSANA (WAJIB UNTUK WATERMARK FOTO & LAPORAN) -->
+    <!-- INFO ATURAN JAM KERJA, LOYALITAS KERJA & KONFIRMASI LUAR JAM SHIFT SIANG -->
+    <section class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80 space-y-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+        <div class="p-2.5 rounded-xl bg-blue-50/80 border border-blue-200">
+          <span class="font-extrabold text-blue-800 block"><i class="fas fa-sun mr-1"></i> Shift Pagi (06:00 - 14:00)</span>
+          <span class="text-slate-600">Di luar jam ini: <strong>Loyalitas Kerja</strong></span>
+        </div>
+        <div class="p-2.5 rounded-xl bg-indigo-50/80 border border-indigo-200">
+          <span class="font-extrabold text-indigo-800 block"><i class="fas fa-cloud-sun mr-1"></i> Shift Siang (14:00 - 22:00)</span>
+          <span class="text-slate-600">Di luar jam ini: pilihan <strong>SO Opsional</strong> atau <strong>Kendala Tutup Terlambat</strong></span>
+        </div>
+      </div>
+
+      <!-- PILIHAN / KONFIRMASI KONDISI DI LUAR JAM SHIFT SIANG -->
+      <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
+            <i class="fas fa-question-circle text-amber-600"></i>
+            Konfirmasi Kondisi Luar Jam Shift Siang (SO Opsional / Kendala Terlambat)
+          </span>
+          <span id="afterSiangModeBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-slate-700 border border-amber-300">
+            Belum dipilih
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button type="button" id="btnChooseSO" onclick="selectAfterSiangCondition('SO')"
+            class="py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 border-2 transition active:scale-95 bg-white border-slate-300 text-slate-700 hover:border-indigo-500">
+            <i class="fas fa-boxes-stacked text-indigo-600"></i>
+            <span>Lanjut Kegiatan SO (Stock Opname)</span>
+          </button>
+
+          <button type="button" id="btnChooseDelay" onclick="selectAfterSiangCondition('DELAY')"
+            class="py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 border-2 transition active:scale-95 bg-white border-slate-300 text-slate-700 hover:border-rose-500">
+            <i class="fas fa-clock text-rose-600"></i>
+            <span>Kendala Toko / Tutup Terlambat</span>
+          </button>
+        </div>
+
+        <div id="afterSiangReasonBox" class="hidden pt-1">
+          <input type="text" id="afterSiangReasonInput" placeholder="Ketik keterangan SO atau kendala toko penyebab tutup terlambat..."
+            oninput="saveAfterSiangReason()"
+            class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-white border border-amber-300 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none">
+        </div>
+      </div>
+    </section>
+
+    <!-- CARD 1: IDENTITAS TEMPAT & PELAKSANA -->
     <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3.5">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-2">
@@ -188,7 +263,6 @@
         </div>
       </div>
 
-      <!-- Tombol Tes Pengingat & Cek Jadwal Alarm -->
       <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
         <span class="text-xs text-slate-500"><i class="fas fa-volume-up text-blue-500 mr-1"></i> Alarm otomatis berbunyi sesuai jam tugas shift.</span>
         <button onclick="triggerTestNotification()" class="text-xs font-bold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition">
@@ -197,7 +271,7 @@
       </div>
     </section>
 
-    <!-- CARD 2: PEMILIH SHIFT (TOMBOL BESAR & JELAS UNTUK MOBILE) -->
+    <!-- CARD 2: PEMILIH SHIFT -->
     <section class="grid grid-cols-2 gap-3">
       <button id="tabPagi" onclick="switchShift('pagi')" 
         class="py-3.5 px-4 rounded-2xl font-extrabold text-sm sm:text-base flex flex-col items-center justify-center gap-1 border-2 transition-all shadow-sm active:scale-95">
@@ -205,7 +279,7 @@
           <i class="fas fa-sun text-lg"></i>
           <span>SHIFT PAGI</span>
         </div>
-        <span class="text-[11px] font-medium opacity-85" id="countPagi">0/13 Selesai</span>
+        <span class="text-[11px] font-medium opacity-85" id="countPagi">0/0 Selesai</span>
       </button>
 
       <button id="tabSiang" onclick="switchShift('siang')" 
@@ -214,7 +288,7 @@
           <i class="fas fa-cloud-sun text-lg"></i>
           <span>SHIFT SIANG</span>
         </div>
-        <span class="text-[11px] font-medium opacity-85" id="countSiang">0/15 Selesai</span>
+        <span class="text-[11px] font-medium opacity-85" id="countSiang">0/0 Selesai</span>
       </button>
     </section>
 
@@ -234,12 +308,12 @@
       <!-- Render dinamis via JavaScript -->
     </section>
 
-    <!-- CATATAN SERAH TERIMA PEKERJAAN (HANDOVER OTOMATIS + MANUAL) -->
+    <!-- CATATAN SERAH TERIMA PEKERJAAN -->
     <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
           <i class="fas fa-exchange-alt text-indigo-600"></i>
-          <span id="handoverTitle">Catatan Serah Terima ke Shift Siang</span>
+          <span id="handoverTitle">Laporan Serah Terima ke Shift Siang</span>
         </h3>
         <button onclick="autoGenerateHandoverSummary()" class="text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 px-2.5 py-1.5 rounded-lg border border-indigo-200 transition">
           <i class="fas fa-magic mr-1"></i> Rekap Otomatis
@@ -262,7 +336,6 @@
         </p>
       </div>
 
-      <!-- Tombol Export 3 Format Utama -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
         <button onclick="exportToPDF()" class="py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 font-bold text-sm flex items-center justify-center gap-2 shadow active:scale-95 transition">
           <i class="fas fa-file-pdf text-base"></i> Export PDF
@@ -275,7 +348,6 @@
         </button>
       </div>
 
-      <!-- Tombol Simpan ke Folder Google Drive Target -->
       <div class="pt-2 border-t border-slate-700/80 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div class="text-xs text-slate-300">
           <span class="font-bold text-white block"><i class="fab fa-google-drive text-blue-400 mr-1"></i> Folder Tujuan Google Drive:</span>
@@ -286,7 +358,6 @@
         </button>
       </div>
 
-      <!-- Tombol Reset Shift Hari Baru -->
       <div class="pt-1 flex justify-end">
         <button onclick="resetCurrentShift()" class="text-xs text-slate-400 hover:text-rose-400 underline transition">
           <i class="fas fa-rotate-left mr-1"></i> Reset Checklist Shift Ini (Hari Baru)
@@ -296,12 +367,32 @@
 
   </main>
 
-  <!-- MODAL KAMERA NATIVE HD (ANTI-BLUR & BUKAN SCREENSHOT) -->
+  <!-- TOMBOL BUY ME A COFFEE (DI ATAS FOOTER) -->
+  <div class="max-w-3xl w-full mx-auto px-4 mt-6">
+    <div class="bg-amber-50 border border-amber-300/90 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
+      <div class="text-center sm:text-left">
+        <p class="text-xs sm:text-sm font-extrabold text-amber-950 flex items-center justify-center sm:justify-start gap-1.5">
+          <i class="fas fa-mug-hot text-amber-600"></i>
+          <span>Dukung Pengembangan Aplikasi</span>
+        </p>
+        <p class="text-[11px] sm:text-xs text-amber-800 mt-0.5">
+          Merasa aplikasi checklist & serah terima toko ini membantu? Traktir kopi dulu, Mas Bro!
+        </p>
+      </div>
+
+      <a id="buyMeCoffeeLink" href="https://buymeacoffee.com/USERNAME_ANDA" target="_blank" rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#FFDD00] hover:bg-[#ffcf00] text-slate-950 font-extrabold text-xs sm:text-sm shadow-md border border-amber-400 active:scale-95 transition whitespace-nowrap">
+        <i class="fas fa-coffee text-base"></i>
+        <span>Buy Me a Coffee</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- MODAL KAMERA NATIVE HD -->
   <div id="cameraModal" class="fixed inset-0 z-50 bg-black hidden flex-col justify-between">
-    <!-- Top Info Bar Kamera -->
     <div class="p-4 bg-gradient-to-b from-black/80 to-transparent text-white flex items-center justify-between z-10">
       <div>
-        <span id="camBadgeType" class="px-2.5 py-0.5 rounded-md text-xs font-extrabold uppercase bg-blue-600">BEFORE</span>
+        <span id="camBadgeType" class="px-2.5 py-0.5 rounded-md text-xs font-extrabold uppercase bg-blue-600">FOTO</span>
         <h4 id="camTaskTitle" class="text-sm font-bold mt-1 line-clamp-1">Nama Tugas</h4>
       </div>
       <button onclick="closeCamera()" class="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-lg">
@@ -309,10 +400,8 @@
       </button>
     </div>
 
-    <!-- Live Video Stream -->
     <div class="relative flex-1 flex items-center justify-center overflow-hidden bg-black">
       <video id="cameraVideo" autoplay playsinline class="w-full h-full object-cover"></video>
-      <!-- Panduan Frame Presisi -->
       <div class="absolute inset-6 border-2 border-white/30 rounded-2xl pointer-events-none flex flex-col justify-between p-3">
         <div class="flex justify-between text-[10px] font-mono text-white/80 bg-black/40 px-2 py-1 rounded">
           <span>HD NATIVE SENSOR</span>
@@ -324,20 +413,17 @@
       </div>
     </div>
 
-    <!-- Bottom Shutter Controls -->
     <div class="p-5 bg-black/90 flex items-center justify-around z-10">
       <button onclick="switchCameraFacing()" class="w-12 h-12 rounded-full bg-white/15 text-white flex items-center justify-center text-lg active:scale-90 transition" title="Ganti Kamera Depan/Belakang">
         <i class="fas fa-sync-alt"></i>
       </button>
 
-      <!-- Tombol Jepret Besar -->
       <button onclick="captureHighResPhoto()" class="w-20 h-20 rounded-full border-4 border-white p-1 flex items-center justify-center active:scale-90 transition shadow-lg">
         <div class="w-full h-full rounded-full bg-white hover:bg-blue-100 flex items-center justify-center text-slate-900">
           <i class="fas fa-camera text-2xl"></i>
         </div>
       </button>
 
-      <!-- Fallback Upload File Kamera Native HP (Jika browser memblokir stream) -->
       <label class="w-12 h-12 rounded-full bg-white/15 text-white flex items-center justify-center text-lg cursor-pointer active:scale-90 transition" title="Gunakan Aplikasi Kamera Bawaan HP">
         <i class="fas fa-mobile-alt"></i>
         <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleNativeFileInput(event)">
@@ -367,19 +453,27 @@
     </div>
   </div>
 
-  <!-- POPUP NOTIFIKASI PENGINGAT KERJA -->
+  <!-- POPUP NOTIFIKASI PENGINGAT KERJA & KONFIRMASI LUAR JAM SHIFT SIANG -->
   <div id="reminderPopup" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border-2 border-amber-400 space-y-4">
       <div class="w-16 h-16 rounded-full bg-amber-100 text-amber-600 mx-auto flex items-center justify-center text-3xl alarm-active">
         <i class="fas fa-bell"></i>
       </div>
       <div>
-        <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold uppercase tracking-wider">Pengingat Tugas Toko</span>
+        <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold uppercase tracking-wider">Pengingat Operasional Toko</span>
         <h3 id="popupReminderTitle" class="text-xl font-extrabold text-slate-900 mt-2">Waktunya Cek Area Sales!</h3>
-        <p id="popupReminderDesc" class="text-sm text-slate-600 mt-1">Segera laksanakan tugas sesuai SOP dan ambil foto Before & After.</p>
+        <p id="popupReminderDesc" class="text-sm text-slate-600 mt-1">Segera laksanakan tugas sesuai SOP.</p>
       </div>
-      <button onclick="dismissReminderPopup()" class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-lg active:scale-95 transition">
-        Siap, Kerjakan Sekarang!
+      <div id="popupExtraChoices" class="hidden grid-cols-1 gap-2 pt-1">
+        <button onclick="selectAfterSiangCondition('SO'); dismissReminderPopup();" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm">
+          <i class="fas fa-boxes-stacked mr-1.5"></i> Lanjut Kegiatan SO (Stock Opname)
+        </button>
+        <button onclick="selectAfterSiangCondition('DELAY'); dismissReminderPopup();" class="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm">
+          <i class="fas fa-clock mr-1.5"></i> Ada Kendala / Tutup Toko Terlambat
+        </button>
+      </div>
+      <button onclick="dismissReminderPopup()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow active:scale-95 transition">
+        Mengerti / Tutup
       </button>
     </div>
   </div>
@@ -434,73 +528,139 @@
   <!-- JAVASCRIPT LOGIC -->
   <script>
     const GOOGLE_DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/1dgR4ToclhrVbgQQphxb0q7ehCWKRWBuB";
+    const BUY_ME_COFFEE_URL = "https://buymeacoffee.com/USERNAME_ANDA"; // Ganti USERNAME_ANDA dengan akun Buy Me a Coffee Anda
+    const MULTI_SLOT_COUNT = 12;
+    const HQ_BA_SLOT_COUNT = 7;
 
-    // DATA CHECKLIST LENGKAP (SHIFT PAGI & SHIFT SIANG + REKOMENDASI PENTING)
+    function getOperationalStatus(shiftTab, dateObj = new Date()) {
+      const hour = dateObj.getHours();
+      const minute = dateObj.getMinutes();
+      const totalMinutes = hour * 60 + minute;
+
+      const pagiStart = 6 * 60;
+      const pagiEnd = 14 * 60;
+      const siangEnd = 22 * 60;
+
+      if (shiftTab === 'pagi') {
+        const isNormalPagi = totalMinutes >= pagiStart && totalMinutes < pagiEnd;
+        return {
+          code: isNormalPagi ? 'SHIFT_PAGI' : 'LOYALITAS_KERJA',
+          label: isNormalPagi ? 'Shift Pagi (06:00-14:00)' : 'LOYALITAS KERJA',
+          shortLabel: isNormalPagi ? 'SHIFT PAGI' : 'LOYALITAS KERJA',
+          badgeClass: isNormalPagi ? 'bg-emerald-400/25 text-emerald-100 border border-emerald-300/40' : 'bg-amber-400 text-slate-950'
+        };
+      } else {
+        const isNormalSiang = totalMinutes >= pagiEnd && totalMinutes < siangEnd;
+        if (isNormalSiang) {
+          return {
+            code: 'SHIFT_SIANG',
+            label: 'Shift Siang (14:00-22:00)',
+            shortLabel: 'SHIFT SIANG',
+            badgeClass: 'bg-indigo-300/25 text-indigo-100 border border-indigo-200/40'
+          };
+        }
+
+        const chosen = appState.afterSiangStatus?.choice;
+        if (chosen === 'SO') {
+          return {
+            code: 'SO_OPSIONAL',
+            label: 'Luar Shift Siang • SO Opsional',
+            shortLabel: 'SO OPSIONAL',
+            badgeClass: 'bg-indigo-400 text-slate-950'
+          };
+        }
+        if (chosen === 'DELAY') {
+          return {
+            code: 'KENDALA_TERLAMBAT',
+            label: 'Luar Shift Siang • Kendala Tutup Terlambat',
+            shortLabel: 'KENDALA TERLAMBAT',
+            badgeClass: 'bg-rose-500 text-white'
+          };
+        }
+        return {
+          code: 'LUAR_SHIFT_SIANG',
+          label: 'Di Luar Shift Siang (Pilih SO / Kendala)',
+          shortLabel: 'LUAR SHIFT SIANG',
+          badgeClass: 'bg-amber-400 text-slate-950'
+        };
+      }
+    }
+
+    function createBaseTasks() {
+      return [
+        { id: 't1', time: '07:00', title: 'Laporan Buka Toko', desc: 'Foto kondisi pintu/rolling door dibuka & laporan kehadiran awal.', photoMode: 'single', photoLabel: 'Foto Buka Toko' },
+        { id: 't2', time: '07:10', title: 'Cek Modal Kasir, Mesin POS & EDC', desc: 'Pastikan uang modal awal sesuai, mesin kasir/EDC online & kertas struk penuh.', photoMode: 'single', photoLabel: 'Foto POS/EDC', extra: true },
+        { id: 't3', time: '07:20', title: 'Kebersihan Area Sales', desc: 'Sapu, pel lantai area belanja, bersihkan kaca pintu & meja kasir.', photoMode: 'before_after' },
+        { id: 't4', time: '07:35', title: 'Kebersihan Kamar Mandi', desc: 'Pastikan lantai, kloset, wastafel, dan sabun/tisu bersih serta siap pakai.', photoMode: 'before_after', extra: true },
+        { id: 't5', time: '07:50', title: 'Periksa Barang di Gudang untuk Pajangan', desc: 'Cek stok kosong di rak pajang dan ambil barang dari gudang untuk display.', photoMode: 'single', photoLabel: 'Foto Barang Pajang' },
+        { id: 't6', time: '08:10', title: 'Kebersihan Gudang & Kebersihan Rak Pajang', desc: 'Rapikan kardus gudang, bersihkan debu pada ambalan rak pajang & produk.', photoMode: 'before_after' },
+        { id: 't7', time: '08:30', title: 'Cek Suhu Chiller (Hingga 12 Unit)', desc: 'Foto indikator suhu Chiller (1 s/d 12, termasuk 3 slot antisipasi). Yang terfoto sudah mewakili.', photoMode: 'multi_12', slotPrefix: 'Chiller' },
+        { id: 't8', time: '08:50', title: 'Cek Suhu Frozen (Hingga 12 Unit)', desc: 'Foto indikator suhu Frozen (1 s/d 12, termasuk 3 slot antisipasi). Yang terfoto sudah mewakili.', photoMode: 'multi_12', slotPrefix: 'Frozen' },
+        { id: 't9', time: '09:15', title: 'Foto Full Display', desc: 'Dokumentasi keseluruhan rak pajang / full display toko dalam kondisi rapi & terisi.', photoMode: 'single', photoLabel: 'Foto Full Display', extra: true },
+        { id: 't10', time: '09:35', title: 'Foto POP Promo & Pemasangan Mini Banner', desc: 'Foto POP promo aktif serta dokumentasi Before & After pemasangan Mini Banner.', photoMode: 'before_after', extra: true },
+        { id: 't11', time: '10:00', title: 'Kedatangan Barang (Cabang Asal)', desc: 'Foto barang datang & ketik manual nama cabang asal barang.', photoMode: 'branch_transfer', branchType: 'arrival', photoLabel: 'Foto Kedatangan Barang', extra: true },
+        { id: 't12', time: '10:20', title: 'Keberangkatan Barang ke Cabang Lain', desc: 'Foto barang berangkat & ketik manual cabang asal ke cabang tujuan.', photoMode: 'branch_transfer', branchType: 'departure', photoLabel: 'Foto Keberangkatan Barang', extra: true },
+        { id: 't13', time: '11:30', title: 'Istirahat', desc: 'Istirahat bergantian agar area kasir dan sales tetap terpantau.', photoMode: 'single', photoLabel: 'Foto Istirahat' },
+        { id: 't14', time: '12:30', title: 'Cek Ulang Administrasi Toko', desc: 'Periksa nota masuk, faktur supplier, buku kas harian & laporan transaksi.', photoMode: 'single', photoLabel: 'Foto Administrasi' },
+        { id: 't15', time: '13:00', title: 'Cek Expired Area Pajang / Gudang', desc: 'Periksa tanggal kedaluwarsa produk & pisahkan yang mendekati expired.', photoMode: 'single', photoLabel: 'Foto Cek Expired' },
+        { id: 't16', time: '13:30', title: 'Cek PI (Price Information / Price Tag)', desc: 'Pastikan semua produk memiliki label harga yang akurat, rapi & sesuai sistem.', photoMode: 'single', photoLabel: 'Foto Cek PI' },
+        { id: 't17', time: '14:30', title: 'Kebersihan Sebelum Pulang', desc: 'Bersihkan sampah area kasir & sales sebelum pulang/pergantian shift.', photoMode: 'before_after' },
+        { id: 't18', time: '14:45', title: 'Foto Cek Clerk Sebelum Pulang', desc: 'Foto dokumentasi pengecekan clerk sebelum pulang (tanpa Before/After).', photoMode: 'single', photoLabel: 'Foto Cek Clerk', extra: true },
+        { id: 't19', time: '15:00', title: 'Kegiatan Opsional (Isian Manual)', desc: 'Ketik manual nama kegiatan opsional yang dijalankan di shift ini lalu jepret fotonya.', photoMode: 'custom_optional', photoLabel: 'Foto Kegiatan Opsional', extra: true },
+        { id: 't20', time: '15:20', title: 'Instruksi Manajemen Pusat (7 Before & 7 After)', desc: 'Ketik instruksi/kegiatan dari pusat & ambil hingga 7 foto Before dan 7 foto After.', photoMode: 'hq_before_after_7', extra: true }
+      ];
+    }
+
     const INITIAL_TASKS = {
-      pagi: [
-        { id: 'p1', time: '07:00', title: 'Laporan Buka Toko', desc: 'Foto kondisi rolling door/pintu depan dibuka & kirim laporan kehadiran awal.', extra: false },
-        { id: 'p2', time: '07:10', title: 'Cek Modal Kasir, Mesin POS & EDC', desc: 'Pastikan uang modal awal sesuai, mesin kasir/EDC online & kertas struk penuh.', extra: true },
-        { id: 'p3', time: '07:20', title: 'Kebersihan Area Sales', desc: 'Sapu, pel lantai area belanja, bersihkan kaca pintu & meja kasir.', extra: false },
-        { id: 'p4', time: '07:45', title: 'Periksa Barang di Gudang untuk Pajangan', desc: 'Cek stok kosong di rak pajang dan ambil barang dari gudang untuk display.', extra: false },
-        { id: 'p5', time: '08:15', title: 'Kebersihan Gudang & Kebersihan Rak Pajang', desc: 'Rapikan kardus gudang, bersihkan debu pada ambalan rak pajang & produk.', extra: false },
-        { id: 'p6', time: '08:45', title: 'Cek Suhu Chiller / Freezer & Produk Segar', desc: 'Pastikan suhu pendingin standar & tidak ada kemasan rusak/bocor.', extra: true },
-        { id: 'p7', time: '11:30', title: 'Istirahat Shift Pagi', desc: 'Istirahat bergantian agar area kasir dan sales tetap terpantau.', extra: false },
-        { id: 'p8', time: '12:30', title: 'Cek Ulang Administrasi Toko', desc: 'Periksa nota masuk, faktur supplier, buku kas harian & laporan transaksi pagi.', extra: false },
-        { id: 'p9', time: '13:00', title: 'Cek Expired Area Pajang', desc: 'Periksa tanggal kedaluwarsa seluruh produk di rak display (terapkan FEFO).', extra: false },
-        { id: 'p10', time: '13:30', title: 'Cek PI (Price Information / Price Tag)', desc: 'Pastikan semua produk memiliki label harga yang akurat, rapi & sesuai sistem.', extra: false },
-        { id: 'p11', time: '14:00', title: 'Cek Expired Rak Gudang', desc: 'Periksa tanggal kedaluwarsa stok cadangan di rak penyimpanan gudang.', extra: false },
-        { id: 'p12', time: '14:30', title: 'Kebersihan Sebelum Pulang', desc: 'Bersihkan sampah area kasir & sales sebelum pergantian shift.', extra: false },
-        { id: 'p13', time: '14:50', title: 'Pulang & Laporan Serah Terima ke Shift Siang', desc: 'Sampaikan rekap pekerjaan yang sudah & belum selesai kepada tim Shift Siang.', extra: false }
-      ],
+      pagi: createBaseTasks().map(t => ({ ...t, id: 'p_' + t.id })),
       siang: [
-        { id: 's1', time: '14:00', title: 'Serah Terima Tugas dari Shift Pagi', desc: 'Terima briefing, cek kondisi toko & catatan pekerjaan lanjutan dari Shift Pagi.', extra: false },
-        { id: 's2', time: '14:15', title: 'Cek Ulang Administrasi Toko', desc: 'Verifikasi laporan transaksi shift pagi, uang tunai laci kasir & dokumen masuk.', extra: false },
-        { id: 's3', time: '14:35', title: 'Kebersihan Area Sales', desc: 'Pastikan lantai, lorong belanja, dan meja kasir bersih untuk pelanggan sore/malam.', extra: false },
-        { id: 's4', time: '15:00', title: 'Periksa Barang Gudang untuk Pajangan', desc: 'Isi ulang (restock) rak pajang yang berkurang setelah penjualan siang.', extra: false },
-        { id: 's5', time: '15:30', title: 'Kebersihan Area Gudang', desc: 'Tata ulang jalur keluar-masuk barang di gudang & sapu area penyimpanan.', extra: false },
-        { id: 's6', time: '17:30', title: 'Istirahat Shift Siang', desc: 'Istirahat & ibadah bergantian dengan tetap menjaga pelayanan pelanggan.', extra: false },
-        { id: 's7', time: '18:30', title: 'Cek PI (Price Information / Price Tag)', desc: 'Cek ulang label harga promo/perubahan harga agar tidak terjadi selisih di kasir.', extra: false },
-        { id: 's8', time: '19:00', title: 'Cek Expired Barang di Gudang', desc: 'Periksa masa berlaku stok gudang & pisahkan produk mendekati expired.', extra: false },
-        { id: 's9', time: '19:30', title: 'Karantina / Catat Barang Near-Expired', desc: 'Pisahkan barang H-30 kedaluwarsa ke kotak khusus retur/promo.', extra: true },
-        { id: 's10', time: '20:15', title: 'Kebersihan Sebelum Pulang', desc: 'Pel lantai menyeluruh, buang sampah toko & rapikan seluruh barisan produk.', extra: false },
-        { id: 's11', time: '20:45', title: 'Closing Kasir & Setoran Harian', desc: 'Hitung fisik uang tunai, cetak Z-Report/settlement mesin EDC & cocokkan omzet.', extra: false },
-        { id: 's12', time: '21:00', title: 'Laporan Closing Harian', desc: 'Kirim rekap penjualan harian, bukti settlement & foto laporan closing.', extra: false },
-        { id: 's13', time: '21:10', title: 'Cek Keamanan Pintu, Listrik & Kunci Toko', desc: 'Pastikan pintu gudang terkunci, lampu/AC non-utama mati & rolling door tergembok.', extra: true },
-        { id: 's14', time: '21:15', title: 'Informasi Serah Terima Tugas untuk Shift Pagi', desc: 'Tulis rekap tugas yang sudah & belum dikerjakan sebagai panduan Shift Pagi besok.', extra: false },
-        { id: 's15', time: '21:25', title: 'Pulang (Toko Tutup Aman)', desc: 'Foto kondisi gembok/pintu toko tertutup rapat sebelum meninggalkan lokasi.', extra: false }
+        { id: 's_serah', time: '14:00', title: 'Serah Terima Tugas & Closing', desc: 'Serah terima tugas, cek closing & laporan serah terima pekerjaan.', photoMode: 'single', photoLabel: 'Foto Serah Terima / Closing' },
+        ...createBaseTasks().slice(2).map(t => ({ ...t, id: 's_' + t.id }))
       ]
     };
 
-    // STATE APLIKASI
     let currentShift = 'pagi';
     let appState = {
       storeName: '',
       staffName: '',
-      completed: {}, // { p1: { done: true, completedAt: '07:05', beforeImg: 'data:...', afterImg: 'data:...' } }
-      handover: { pagi: '', siang: '' }
+      cs77Logo: '',
+      completed: {},
+      handover: { pagi: '', siang: '' },
+      afterSiangStatus: { choice: '', reason: '' }
     };
 
     let reminderEnabled = false;
     let triggeredAlarmsToday = {};
-    let currentCameraContext = null; // { taskId, type: 'before'|'after' }
+    let currentCameraContext = null;
     let mediaStream = null;
     let useFrontCamera = false;
 
-    // INISIALISASI SAAT HALAMAN DIMUAT
+    // Pewaktu (Stopwatch / Countdown)
+    let timerSeconds = 0;
+    let timerInterval = null;
+    let countdownMode = false;
+
     window.addEventListener('DOMContentLoaded', () => {
+      const bmcEl = document.getElementById('buyMeCoffeeLink');
+      if (bmcEl) bmcEl.href = BUY_ME_COFFEE_URL;
+
       loadState();
+      renderCs77Logo();
+      updateTimerDisplay();
+      renderAfterSiangUI();
       updateLiveClock();
       setInterval(updateLiveClock, 1000);
-      setInterval(checkScheduledReminders, 15000); // Cek alarm setiap 15 detik
+      setInterval(checkScheduledReminders, 15000);
       renderApp();
     });
 
     function loadState() {
-      const saved = localStorage.getItem('storeops_checklist_v1');
+      const saved = localStorage.getItem('storeops_checklist_v5');
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
           appState = { ...appState, ...parsed };
+          if (!appState.afterSiangStatus) appState.afterSiangStatus = { choice: '', reason: '' };
         } catch (e) { console.error(e); }
       }
       document.getElementById('storeName').value = appState.storeName || '';
@@ -509,9 +669,9 @@
 
     function saveState() {
       try {
-        localStorage.setItem('storeops_checklist_v1', JSON.stringify(appState));
+        localStorage.setItem('storeops_checklist_v5', JSON.stringify(appState));
       } catch (e) {
-        alert('Memori penyimpanan browser penuh karena foto beresolusi sangat tinggi. Silakan Export laporan PDF/Excel sekarang lalu reset jika perlu.');
+        alert('Memori penyimpanan browser penuh karena jumlah foto sangat banyak. Silakan Export laporan PDF/Excel sekarang lalu reset jika perlu.');
       }
     }
 
@@ -521,27 +681,497 @@
       saveState();
     }
 
+    // LOGO CS77
+    function triggerCs77LogoUpload() {
+      document.getElementById('cs77LogoInput').click();
+    }
+
+    function handleCs77LogoChange(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        appState.cs77Logo = e.target.result;
+        saveState();
+        renderCs77Logo();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderCs77Logo() {
+      const img = document.getElementById('cs77LogoImg');
+      const fallback = document.getElementById('cs77LogoFallback');
+      if (!img || !fallback) return;
+      if (appState.cs77Logo) {
+        img.src = appState.cs77Logo;
+        img.classList.remove('hidden');
+        fallback.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        fallback.classList.remove('hidden');
+      }
+    }
+
+    // PEWAKTU (STOPWATCH + COUNTDOWN)
+    function formatHMS(sec) {
+      const safe = Math.max(0, sec);
+      const h = String(Math.floor(safe / 3600)).padStart(2, '0');
+      const m = String(Math.floor((safe % 3600) / 60)).padStart(2, '0');
+      const s = String(safe % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function updateTimerDisplay() {
+      const el = document.getElementById('headerTimerDisplay');
+      if (el) el.textContent = formatHMS(timerSeconds);
+    }
+
+    function toggleHeaderStopwatch() {
+      const icon = document.getElementById('stopwatchIcon');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        icon.className = 'fas fa-play';
+      } else {
+        icon.className = 'fas fa-pause';
+        timerInterval = setInterval(() => {
+          if (countdownMode) {
+            if (timerSeconds > 0) {
+              timerSeconds--;
+              updateTimerDisplay();
+            } else {
+              clearInterval(timerInterval);
+              timerInterval = null;
+              icon.className = 'fas fa-play';
+              playAlarmSound();
+              showReminderPopup('Waktu Pewaktu Habis!', 'Durasi hitung mundur yang Anda atur telah selesai.', false);
+            }
+          } else {
+            timerSeconds++;
+            updateTimerDisplay();
+          }
+        }, 1000);
+      }
+    }
+
+    function resetHeaderStopwatch() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      countdownMode = false;
+      timerSeconds = 0;
+      document.getElementById('stopwatchIcon').className = 'fas fa-play';
+      updateTimerDisplay();
+    }
+
+    function openQuickCountdownModal() {
+      const menit = prompt('Masukkan durasi hitung mundur (menit), contoh: 15 atau 30:', '15');
+      if (menit === null) return;
+      const num = parseFloat(menit);
+      if (isNaN(num) || num <= 0) {
+        alert('Masukkan angka menit yang valid (lebih dari 0).');
+        return;
+      }
+      clearInterval(timerInterval);
+      timerInterval = null;
+      countdownMode = true;
+      timerSeconds = Math.round(num * 60);
+      updateTimerDisplay();
+      toggleHeaderStopwatch();
+    }
+
     function saveHandoverNotes() {
       appState.handover[currentShift] = document.getElementById('handoverNotes').value;
       saveState();
     }
 
-    // JAM REAL-TIME
+    function saveTaskField(taskId, field, value) {
+      if (!appState.completed[taskId]) appState.completed[taskId] = {};
+      appState.completed[taskId][field] = value;
+      saveState();
+    }
+
+    function selectAfterSiangCondition(choice) {
+      appState.afterSiangStatus.choice = choice;
+      saveState();
+      renderAfterSiangUI();
+      updateLiveClock();
+    }
+
+    function saveAfterSiangReason() {
+      appState.afterSiangStatus.reason = document.getElementById('afterSiangReasonInput').value;
+      saveState();
+    }
+
+    function renderAfterSiangUI() {
+      const choice = appState.afterSiangStatus?.choice || '';
+      const btnSO = document.getElementById('btnChooseSO');
+      const btnDelay = document.getElementById('btnChooseDelay');
+      const badge = document.getElementById('afterSiangModeBadge');
+      const reasonBox = document.getElementById('afterSiangReasonBox');
+      const reasonInput = document.getElementById('afterSiangReasonInput');
+
+      btnSO.className = 'py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 border-2 transition active:scale-95 ' +
+        (choice === 'SO' ? 'bg-indigo-600 border-indigo-600 text-white shadow' : 'bg-white border-slate-300 text-slate-700 hover:border-indigo-500');
+
+      btnDelay.className = 'py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 border-2 transition active:scale-95 ' +
+        (choice === 'DELAY' ? 'bg-rose-600 border-rose-600 text-white shadow' : 'bg-white border-slate-300 text-slate-700 hover:border-rose-500');
+
+      if (choice === 'SO') {
+        badge.textContent = 'Dipilih: SO Opsional';
+        badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-300';
+        reasonBox.classList.remove('hidden');
+        reasonInput.placeholder = 'Catatan pelaksanaan SO (opsional)...';
+      } else if (choice === 'DELAY') {
+        badge.textContent = 'Dipilih: Kendala Tutup Terlambat';
+        badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300';
+        reasonBox.classList.remove('hidden');
+        reasonInput.placeholder = 'Ketik alasan kendala toko penyebab tutup terlambat...';
+      } else {
+        badge.textContent = 'Belum dipilih';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-slate-700 border border-amber-300';
+        reasonBox.classList.add('hidden');
+      }
+
+      reasonInput.value = appState.afterSiangStatus?.reason || '';
+    }
+
     function updateLiveClock() {
       const now = new Date();
       const options = { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
       document.getElementById('liveClock').textContent = now.toLocaleDateString('id-ID', options) + ' WIB';
+
+      const statusInfo = getOperationalStatus(currentShift, now);
+      const badge = document.getElementById('timeStatusBadge');
+      badge.textContent = statusInfo.label;
+      badge.className = `text-[10px] font-extrabold px-2 py-0.5 rounded-full ${statusInfo.badgeClass}`;
     }
 
-    // GANTI TAB SHIFT
     function switchShift(shift) {
       currentShift = shift;
+      updateLiveClock();
       renderApp();
     }
 
-    // RENDER UI UTAMA
+    function getCustomTaskLabel(task, state) {
+      if (task.photoMode === 'custom_optional' && state.customActivityName) {
+        return `${task.title}: ${state.customActivityName}`;
+      }
+      if (task.photoMode === 'hq_before_after_7' && state.hqInstructionName) {
+        return `${task.title}: ${state.hqInstructionName}`;
+      }
+      return task.title;
+    }
+
+    function getPhotoCountSummary(task, state) {
+      const mode = task.photoMode || 'before_after';
+      if (mode === 'before_after') {
+        const b = state.beforeImg ? 1 : 0;
+        const a = state.afterImg ? 1 : 0;
+        return `B:${b ? 'Ada' : '-'} / A:${a ? 'Ada' : '-'}`;
+      }
+      if (mode === 'multi_12') {
+        const slots = state.multiImgs || {};
+        const count = Object.values(slots).filter(Boolean).length;
+        return `${count}/${MULTI_SLOT_COUNT} Foto`;
+      }
+      if (mode === 'hq_before_after_7') {
+        const bCount = Object.values(state.hqBeforeImgs || {}).filter(Boolean).length;
+        const aCount = Object.values(state.hqAfterImgs || {}).filter(Boolean).length;
+        return `B:${bCount}/${HQ_BA_SLOT_COUNT} • A:${aCount}/${HQ_BA_SLOT_COUNT}`;
+      }
+      return state.singleImg ? '1 Foto' : '-';
+    }
+
+    function renderPhotoControls(task, state) {
+      const mode = task.photoMode || 'before_after';
+
+      if (mode === 'before_after') {
+        const hasBefore = !!state.beforeImg;
+        const hasAfter = !!state.afterImg;
+        return `
+          <div class="grid grid-cols-2 gap-2.5 mt-3.5">
+            <div class="flex flex-col gap-1.5">
+              <button onclick="openCamera('${task.id}', 'before', 'BEFORE')" 
+                class="w-full py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 border-2 transition active:scale-95 ${
+                  hasBefore ? 'bg-blue-50 border-blue-500 text-blue-700' : 'bg-slate-900 border-slate-900 text-white hover:bg-slate-800'
+                }">
+                <i class="fas fa-camera"></i>
+                <span>${hasBefore ? 'Foto Ulang Before' : 'Kamera Before'}</span>
+              </button>
+              ${hasBefore ? `
+                <div onclick="previewPhotoData('${state.beforeImg}', '${task.id}_before')" class="relative cursor-pointer rounded-xl overflow-hidden border border-slate-300 h-24 bg-slate-200">
+                  <img src="${state.beforeImg}" class="w-full h-full object-cover" alt="Before">
+                  <span class="absolute bottom-1 right-1 bg-black/75 text-white text-[10px] font-bold px-2 py-0.5 rounded">
+                    <i class="fas fa-expand mr-1"></i>Before HD
+                  </span>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <button onclick="openCamera('${task.id}', 'after', 'AFTER')" 
+                class="w-full py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 border-2 transition active:scale-95 ${
+                  hasAfter ? 'bg-emerald-50 border-emerald-500 text-emerald-700' : 'bg-blue-600 border-blue-600 text-white hover:bg-blue-700'
+                }">
+                <i class="fas fa-camera-retro"></i>
+                <span>${hasAfter ? 'Foto Ulang After' : 'Kamera After'}</span>
+              </button>
+              ${hasAfter ? `
+                <div onclick="previewPhotoData('${state.afterImg}', '${task.id}_after')" class="relative cursor-pointer rounded-xl overflow-hidden border border-slate-300 h-24 bg-slate-200">
+                  <img src="${state.afterImg}" class="w-full h-full object-cover" alt="After">
+                  <span class="absolute bottom-1 right-1 bg-black/75 text-white text-[10px] font-bold px-2 py-0.5 rounded">
+                    <i class="fas fa-expand mr-1"></i>After HD
+                  </span>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      if (mode === 'multi_12') {
+        const slots = state.multiImgs || {};
+        const prefix = task.slotPrefix || 'Unit';
+        const takenCount = Object.values(slots).filter(Boolean).length;
+
+        let gridHtml = '';
+        for (let i = 1; i <= MULTI_SLOT_COUNT; i++) {
+          const slotKey = `slot_${i}`;
+          const imgSrc = slots[slotKey];
+          const labelTag = `${prefix} #${i}`;
+          const isExtraSlot = i > 9;
+          gridHtml += `
+            <div class="flex flex-col gap-1">
+              <button onclick="openCamera('${task.id}', 'multi', '${labelTag}', '${slotKey}')" 
+                class="py-2 px-2 rounded-xl font-bold text-[11px] flex flex-col items-center justify-center gap-1 border-2 transition active:scale-95 ${
+                  imgSrc 
+                    ? 'bg-emerald-50 border-emerald-500 text-emerald-800' 
+                    : isExtraSlot
+                      ? 'bg-amber-50/70 border-dashed border-amber-400 text-amber-900 hover:border-amber-600'
+                      : 'bg-slate-50 border-slate-300 text-slate-700 hover:border-blue-500'
+                }">
+                <i class="fas ${imgSrc ? 'fa-check-circle text-emerald-600' : 'fa-camera text-blue-600'} text-sm"></i>
+                <span>${prefix} ${i}</span>
+              </button>
+              ${imgSrc ? `
+                <div onclick="previewPhotoData('${imgSrc}', '${task.id}_${slotKey}')" class="relative cursor-pointer rounded-lg overflow-hidden border border-slate-300 h-14 bg-slate-200">
+                  <img src="${imgSrc}" class="w-full h-full object-cover" alt="${labelTag}">
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="mt-3.5 p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-700"><i class="fas fa-thermometer-half text-cyan-600 mr-1"></i> Dokumentasi ${prefix} (1 - ${MULTI_SLOT_COUNT}, Slot 10-12 Cadangan)</span>
+              <span class="font-extrabold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">${takenCount}/${MULTI_SLOT_COUNT} Terfoto</span>
+            </div>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              ${gridHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      if (mode === 'branch_transfer') {
+        const isArrival = task.branchType === 'arrival';
+        const hasSingle = !!state.singleImg;
+        const fromBranch = state.fromBranch || '';
+        const toBranch = state.toBranch || '';
+
+        return `
+          <div class="mt-3.5 p-3 rounded-xl bg-indigo-50/60 border border-indigo-200 space-y-3">
+            <div class="grid grid-cols-1 ${isArrival ? 'sm:grid-cols-1' : 'sm:grid-cols-2'} gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">
+                  <i class="fas fa-code-branch text-indigo-600 mr-1"></i>
+                  ${isArrival ? 'Barang Datang Dari Cabang (Ketik Manual):' : 'Cabang Asal Barang (Ketik Manual):'}
+                </label>
+                <input type="text" value="${escapeHtml(fromBranch)}" placeholder="Contoh: Cabang A"
+                  oninput="saveTaskField('${task.id}', 'fromBranch', this.value)"
+                  class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+              </div>
+              ${!isArrival ? `
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">
+                    <i class="fas fa-shipping-fast text-emerald-600 mr-1"></i>
+                    Berangkat Ke Cabang Tujuan (Ketik Manual):
+                  </label>
+                  <input type="text" value="${escapeHtml(toBranch)}" placeholder="Contoh: Cabang B"
+                    oninput="saveTaskField('${task.id}', 'toBranch', this.value)"
+                    class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+              ` : ''}
+            </div>
+
+            <button onclick="openCamera('${task.id}', 'single', '${task.photoLabel || 'Foto Barang'}')" 
+              class="w-full py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 border-2 transition active:scale-95 ${
+                hasSingle ? 'bg-emerald-50 border-emerald-500 text-emerald-700' : 'bg-indigo-600 border-indigo-600 text-white hover:bg-indigo-700'
+              }">
+              <i class="fas fa-camera"></i>
+              <span>${hasSingle ? 'Foto Ulang Barang' : (task.photoLabel || 'Ambil Foto Barang')}</span>
+            </button>
+
+            ${hasSingle ? `
+              <div onclick="previewPhotoData('${state.singleImg}', '${task.id}_barang')" class="relative cursor-pointer rounded-xl overflow-hidden border border-slate-300 h-28 bg-slate-200">
+                <img src="${state.singleImg}" class="w-full h-full object-cover" alt="Foto Barang">
+                <span class="absolute bottom-1 right-1 bg-black/75 text-white text-[10px] font-bold px-2 py-0.5 rounded">
+                  <i class="fas fa-expand mr-1"></i>Lihat Foto HD
+                </span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      if (mode === 'custom_optional') {
+        const hasSingle = !!state.singleImg;
+        const customName = state.customActivityName || '';
+        return `
+          <div class="mt-3.5 p-3 rounded-xl bg-cyan-50/70 border border-cyan-200 space-y-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">
+                <i class="fas fa-pen-to-square text-cyan-700 mr-1"></i>
+                Nama / Jenis Kegiatan Opsional (Ketik Manual):
+              </label>
+              <input type="text" value="${escapeHtml(customName)}" placeholder="Contoh: Pembersihan Talang / Cek Kesiapan Audit / dll"
+                oninput="saveTaskField('${task.id}', 'customActivityName', this.value)"
+                class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none">
+            </div>
+
+            <button onclick="openCamera('${task.id}', 'single', 'KEGIATAN OPSIONAL')" 
+              class="w-full py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 border-2 transition active:scale-95 ${
+                hasSingle ? 'bg-emerald-50 border-emerald-500 text-emerald-700' : 'bg-cyan-700 border-cyan-700 text-white hover:bg-cyan-800'
+              }">
+              <i class="fas fa-camera"></i>
+              <span>${hasSingle ? 'Foto Ulang Kegiatan Opsional' : 'Ambil Foto Kegiatan Opsional'}</span>
+            </button>
+
+            ${hasSingle ? `
+              <div onclick="previewPhotoData('${state.singleImg}', '${task.id}_opsional')" class="relative cursor-pointer rounded-xl overflow-hidden border border-slate-300 h-28 bg-slate-200">
+                <img src="${state.singleImg}" class="w-full h-full object-cover" alt="Kegiatan Opsional">
+                <span class="absolute bottom-1 right-1 bg-black/75 text-white text-[10px] font-bold px-2 py-0.5 rounded">
+                  <i class="fas fa-expand mr-1"></i>Lihat Foto HD
+                </span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      if (mode === 'hq_before_after_7') {
+        const hqName = state.hqInstructionName || '';
+        const bSlots = state.hqBeforeImgs || {};
+        const aSlots = state.hqAfterImgs || {};
+        const bTaken = Object.values(bSlots).filter(Boolean).length;
+        const aTaken = Object.values(aSlots).filter(Boolean).length;
+
+        let beforeButtons = '';
+        let afterButtons = '';
+        for (let i = 1; i <= HQ_BA_SLOT_COUNT; i++) {
+          const k = `hq_${i}`;
+          const bImg = bSlots[k];
+          const aImg = aSlots[k];
+
+          beforeButtons += `
+            <div class="flex flex-col gap-1">
+              <button onclick="openCamera('${task.id}', 'hq_before', 'PUSAT BEFORE #${i}', '${k}')"
+                class="py-2 px-1.5 rounded-xl font-bold text-[11px] flex flex-col items-center justify-center gap-1 border-2 transition active:scale-95 ${
+                  bImg ? 'bg-amber-100 border-amber-500 text-amber-900' : 'bg-white border-slate-300 text-slate-700 hover:border-amber-500'
+                }">
+                <i class="fas ${bImg ? 'fa-check-circle text-amber-600' : 'fa-camera text-amber-600'} text-xs"></i>
+                <span>B-${i}</span>
+              </button>
+              ${bImg ? `
+                <div onclick="previewPhotoData('${bImg}', '${task.id}_hq_before_${i}')" class="cursor-pointer rounded-lg overflow-hidden border border-slate-300 h-12 bg-slate-200">
+                  <img src="${bImg}" class="w-full h-full object-cover" alt="Pusat Before ${i}">
+                </div>
+              ` : ''}
+            </div>
+          `;
+
+          afterButtons += `
+            <div class="flex flex-col gap-1">
+              <button onclick="openCamera('${task.id}', 'hq_after', 'PUSAT AFTER #${i}', '${k}')"
+                class="py-2 px-1.5 rounded-xl font-bold text-[11px] flex flex-col items-center justify-center gap-1 border-2 transition active:scale-95 ${
+                  aImg ? 'bg-emerald-100 border-emerald-500 text-emerald-900' : 'bg-white border-slate-300 text-slate-700 hover:border-emerald-500'
+                }">
+                <i class="fas ${aImg ? 'fa-check-circle text-emerald-600' : 'fa-camera-retro text-emerald-600'} text-xs"></i>
+                <span>A-${i}</span>
+              </button>
+              ${aImg ? `
+                <div onclick="previewPhotoData('${aImg}', '${task.id}_hq_after_${i}')" class="cursor-pointer rounded-lg overflow-hidden border border-slate-300 h-12 bg-slate-200">
+                  <img src="${aImg}" class="w-full h-full object-cover" alt="Pusat After ${i}">
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="mt-3.5 p-3 rounded-xl bg-purple-50/70 border border-purple-200 space-y-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">
+                <i class="fas fa-building text-purple-700 mr-1"></i>
+                Instruksi / Kegiatan Manajemen Pusat (Ketik Manual):
+              </label>
+              <input type="text" value="${escapeHtml(hqName)}" placeholder="Contoh: Kunjungan Area Manager / Penataan Gondola Promo Pusat"
+                oninput="saveTaskField('${task.id}', 'hqInstructionName', this.value)"
+                class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none">
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-[11px] font-bold text-amber-900">
+                <span><i class="fas fa-camera mr-1"></i> Foto BEFORE Instruksi Pusat (Maks. 7)</span>
+                <span>${bTaken}/${HQ_BA_SLOT_COUNT} Foto</span>
+              </div>
+              <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
+                ${beforeButtons}
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-[11px] font-bold text-emerald-900">
+                <span><i class="fas fa-camera-retro mr-1"></i> Foto AFTER Instruksi Pusat (Maks. 7)</span>
+                <span>${aTaken}/${HQ_BA_SLOT_COUNT} Foto</span>
+              </div>
+              <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
+                ${afterButtons}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const hasSingle = !!state.singleImg;
+      return `
+        <div class="mt-3.5 space-y-2">
+          <button onclick="openCamera('${task.id}', 'single', '${task.photoLabel || 'FOTO'}')" 
+            class="w-full py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 border-2 transition active:scale-95 ${
+              hasSingle ? 'bg-emerald-50 border-emerald-500 text-emerald-700' : 'bg-blue-600 border-blue-600 text-white hover:bg-blue-700'
+            }">
+            <i class="fas fa-camera"></i>
+            <span>${hasSingle ? 'Foto Ulang (' + (task.photoLabel || 'Bukti') + ')' : (task.photoLabel || 'Ambil Foto')}</span>
+          </button>
+          ${hasSingle ? `
+            <div onclick="previewPhotoData('${state.singleImg}', '${task.id}_foto')" class="relative cursor-pointer rounded-xl overflow-hidden border border-slate-300 h-28 bg-slate-200">
+              <img src="${state.singleImg}" class="w-full h-full object-cover" alt="Dokumentasi">
+              <span class="absolute bottom-1 right-1 bg-black/75 text-white text-[10px] font-bold px-2 py-0.5 rounded">
+                <i class="fas fa-expand mr-1"></i>Lihat Foto HD
+              </span>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
     function renderApp() {
-      // Styling Tab Shift
       const tabPagi = document.getElementById('tabPagi');
       const tabSiang = document.getElementById('tabSiang');
       if (currentShift === 'pagi') {
@@ -556,28 +1186,23 @@
         document.getElementById('handoverTitle').textContent = 'Informasi Serah Terima untuk Shift Pagi';
       }
 
-      // Hitung Counter Kedua Shift
       const pagiDone = INITIAL_TASKS.pagi.filter(t => appState.completed[t.id]?.done).length;
       const siangDone = INITIAL_TASKS.siang.filter(t => appState.completed[t.id]?.done).length;
       document.getElementById('countPagi').textContent = `${pagiDone}/${INITIAL_TASKS.pagi.length} Selesai`;
       document.getElementById('countSiang').textContent = `${siangDone}/${INITIAL_TASKS.siang.length} Selesai`;
 
-      // Progress Bar Shift Aktif
       const activeList = INITIAL_TASKS[currentShift];
       const activeDone = activeList.filter(t => appState.completed[t.id]?.done).length;
       const percent = Math.round((activeDone / activeList.length) * 100);
       document.getElementById('progressPercent').textContent = `${percent}%`;
       document.getElementById('progressBar').style.width = `${percent}%`;
 
-      // Render Daftar Tugas
       const container = document.getElementById('taskListContainer');
       container.innerHTML = '';
 
       activeList.forEach((task, index) => {
         const state = appState.completed[task.id] || {};
         const isDone = !!state.done;
-        const hasBefore = !!state.beforeImg;
-        const hasAfter = !!state.afterImg;
 
         const card = document.createElement('div');
         card.className = `rounded-2xl p-4 border-2 transition-all shadow-sm ${
@@ -586,7 +1211,6 @@
 
         card.innerHTML = `
           <div class="flex items-start gap-3.5">
-            <!-- Tombol Checkbox Besar & Jelas -->
             <button onclick="toggleTaskDone('${task.id}')" 
               class="mt-0.5 w-9 h-9 rounded-xl flex-shrink-0 flex items-center justify-center border-2 font-bold text-lg transition active:scale-90 ${
                 isDone 
@@ -601,8 +1225,8 @@
                 <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200">
                   <i class="far fa-clock mr-1 text-blue-600"></i>${task.time}
                 </span>
-                ${task.extra ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200">SOP Rekomendasi</span>` : ''}
-                ${isDone ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800"><i class="fas fa-check-double mr-1"></i>Selesai ${state.completedAt || ''}</span>` : ''}
+                ${task.extra ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200">SOP / Revisi</span>` : ''}
+                ${isDone ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800"><i class="fas fa-check-double mr-1"></i>Selesai ${state.completedAt || ''} ${state.workModeLabel ? '• ' + state.workModeLabel : ''}</span>` : ''}
               </div>
 
               <h4 class="text-base font-extrabold leading-snug ${isDone ? 'line-through text-slate-500' : 'text-slate-900'}">
@@ -610,50 +1234,7 @@
               </h4>
               <p class="text-xs text-slate-600 mt-1 leading-relaxed">${task.desc}</p>
 
-              <!-- TOMBOL KAMERA BEFORE & AFTER BESAR DAN JELAS -->
-              <div class="grid grid-cols-2 gap-2.5 mt-3.5">
-                <!-- Tombol Before -->
-                <div class="flex flex-col gap-1.5">
-                  <button onclick="openCamera('${task.id}', 'before')" 
-                    class="w-full py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 border-2 transition active:scale-95 ${
-                      hasBefore 
-                        ? 'bg-blue-50 border-blue-500 text-blue-700' 
-                        : 'bg-slate-900 border-slate-900 text-white hover:bg-slate-800'
-                    }">
-                    <i class="fas fa-camera"></i>
-                    <span>${hasBefore ? 'Foto ulang Before' : 'Kamera Before'}</span>
-                  </button>
-                  ${hasBefore ? `
-                    <div onclick="previewPhoto('${task.id}', 'before')" class="relative group cursor-pointer rounded-xl overflow-hidden border border-slate-300 h-24 bg-slate-200">
-                      <img src="${state.beforeImg}" class="w-full h-full object-cover" alt="Before">
-                      <span class="absolute bottom-1 right-1 bg-black/75 text-white text-[10px] font-bold px-2 py-0.5 rounded">
-                        <i class="fas fa-expand mr-1"></i>Lihat HD
-                      </span>
-                    </div>
-                  ` : ''}
-                </div>
-
-                <!-- Tombol After -->
-                <div class="flex flex-col gap-1.5">
-                  <button onclick="openCamera('${task.id}', 'after')" 
-                    class="w-full py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 border-2 transition active:scale-95 ${
-                      hasAfter 
-                        ? 'bg-emerald-50 border-emerald-500 text-emerald-700' 
-                        : 'bg-blue-600 border-blue-600 text-white hover:bg-blue-700'
-                    }">
-                    <i class="fas fa-camera-retro"></i>
-                    <span>${hasAfter ? 'Foto ulang After' : 'Kamera After'}</span>
-                  </button>
-                  ${hasAfter ? `
-                    <div onclick="previewPhoto('${task.id}', 'after')" class="relative group cursor-pointer rounded-xl overflow-hidden border border-slate-300 h-24 bg-slate-200">
-                      <img src="${state.afterImg}" class="w-full h-full object-cover" alt="After">
-                      <span class="absolute bottom-1 right-1 bg-black/75 text-white text-[10px] font-bold px-2 py-0.5 rounded">
-                        <i class="fas fa-expand mr-1"></i>Lihat HD
-                      </span>
-                    </div>
-                  ` : ''}
-                </div>
-              </div>
+              ${renderPhotoControls(task, state)}
             </div>
           </div>
         `;
@@ -663,31 +1244,57 @@
       document.getElementById('handoverNotes').value = appState.handover[currentShift] || '';
     }
 
-    // CENTANG TUGAS SELESAI
     function toggleTaskDone(taskId) {
       if (!appState.completed[taskId]) appState.completed[taskId] = {};
       const current = !!appState.completed[taskId].done;
       appState.completed[taskId].done = !current;
       if (!current) {
         const now = new Date();
+        const opStatus = getOperationalStatus(currentShift, now);
         appState.completed[taskId].completedAt = now.toTimeString().slice(0, 5);
+        appState.completed[taskId].workModeLabel = opStatus.shortLabel;
         playSuccessChime();
       } else {
         delete appState.completed[taskId].completedAt;
+        delete appState.completed[taskId].workModeLabel;
       }
       saveState();
       renderApp();
     }
 
-    // REKAP OTOMATIS SERAH TERIMA PEKERJAAN
     function autoGenerateHandoverSummary() {
       const list = INITIAL_TASKS[currentShift];
-      const doneList = list.filter(t => appState.completed[t.id]?.done).map(t => `✅ ${t.title}`);
+      const opStatus = getOperationalStatus(currentShift, new Date());
+      const doneList = list.filter(t => appState.completed[t.id]?.done).map(t => {
+        const st = appState.completed[t.id] || {};
+        let extraInfo = '';
+        if (t.photoMode === 'branch_transfer') {
+          if (t.branchType === 'arrival' && st.fromBranch) extraInfo = ` [Dari: ${st.fromBranch}]`;
+          if (t.branchType === 'departure' && (st.fromBranch || st.toBranch)) extraInfo = ` [${st.fromBranch || '-'} -> ${st.toBranch || '-'}]`;
+        }
+        if (t.photoMode === 'custom_optional' && st.customActivityName) {
+          extraInfo = ` [${st.customActivityName}]`;
+        }
+        if (t.photoMode === 'hq_before_after_7' && st.hqInstructionName) {
+          extraInfo = ` [${st.hqInstructionName}]`;
+        }
+        if (st.workModeLabel && (st.workModeLabel === 'LOYALITAS KERJA' || st.workModeLabel === 'SO OPSIONAL' || st.workModeLabel === 'KENDALA TERLAMBAT')) {
+          extraInfo += ` (${st.workModeLabel})`;
+        }
+        return `✅ ${t.title}${extraInfo}`;
+      });
       const pendingList = list.filter(t => !appState.completed[t.id]?.done).map(t => `⏳ ${t.title}`);
+
+      let afterSiangNote = '';
+      if (appState.afterSiangStatus?.choice) {
+        const labelChoice = appState.afterSiangStatus.choice === 'SO' ? 'Lanjut SO (Stock Opname)' : 'Kendala Toko / Tutup Terlambat';
+        afterSiangNote = `\nStatus Luar Shift Siang: ${labelChoice}${appState.afterSiangStatus.reason ? ' — ' + appState.afterSiangStatus.reason : ''}`;
+      }
 
       const targetShift = currentShift === 'pagi' ? 'SHIFT SIANG' : 'SHIFT PAGI BESOK';
       const summary = 
 `SERAH TERIMA DARI ${currentShift.toUpperCase()} KE ${targetShift}
+Status Waktu Saat Ini: ${opStatus.label}${afterSiangNote}
 Pelaksana: ${appState.staffName || '-'} | Toko: ${appState.storeName || '-'}
 
 [PEKERJAAN SUDAH SELESAI (${doneList.length}/${list.length})]:
@@ -700,22 +1307,20 @@ ${pendingList.length ? pendingList.join('\n') : '- Semua tugas tuntas 100%'}`;
       saveHandoverNotes();
     }
 
-    // ==========================================
-    // SISTEM NOTIFIKASI SUARA & POPUP PENGINGAT
-    // ==========================================
+    // NOTIFIKASI SUARA & POPUP PENGINGAT
     function toggleReminderSystem() {
       reminderEnabled = !reminderEnabled;
       const btn = document.getElementById('btnToggleReminder');
       const statusText = document.getElementById('reminderStatusText');
       if (reminderEnabled) {
-        btn.className = 'px-3 py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-md transition';
+        btn.className = 'p-2.5 sm:px-3 sm:py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-md transition';
         statusText.textContent = 'Pengingat Aktif';
         if ('Notification' in window && Notification.permission !== 'granted') {
           Notification.requestPermission();
         }
         playAlarmSound();
       } else {
-        btn.className = 'px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-md transition';
+        btn.className = 'p-2.5 sm:px-3 sm:py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs flex items-center gap-1.5 shadow-md transition';
         statusText.textContent = 'Aktifkan Pengingat';
       }
     }
@@ -728,22 +1333,42 @@ ${pendingList.length ? pendingList.join('\n') : '- Semua tugas tuntas 100%'}`;
 
       if (triggeredAlarmsToday[todayKey]) return;
 
+      const mins = now.getHours() * 60 + now.getMinutes();
+      const isOutsideSiang = mins < (14 * 60) || mins >= (22 * 60);
+      if (currentShift === 'siang' && isOutsideSiang && !appState.afterSiangStatus?.choice) {
+        triggeredAlarmsToday[todayKey] = true;
+        showReminderPopup(
+          'Di Luar Jam Shift Siang (14:00 - 22:00)',
+          'Pilih apakah kegiatan lanjut SO (Stock Opname) atau ada kendala di toko sehingga tutup toko terlambat.',
+          true
+        );
+        return;
+      }
+
       const list = INITIAL_TASKS[currentShift];
       const match = list.find(t => t.time === hhmm && !appState.completed[t.id]?.done);
       if (match) {
         triggeredAlarmsToday[todayKey] = true;
-        showReminderPopup(match.title, match.desc);
+        showReminderPopup(match.title, match.desc, false);
       }
     }
 
     function triggerTestNotification() {
       const nextTask = INITIAL_TASKS[currentShift].find(t => !appState.completed[t.id]?.done) || INITIAL_TASKS[currentShift][0];
-      showReminderPopup(`Pengingat: ${nextTask.title}`, nextTask.desc);
+      showReminderPopup(`Pengingat: ${nextTask.title}`, nextTask.desc, true);
     }
 
-    function showReminderPopup(title, desc) {
+    function showReminderPopup(title, desc, showAfterSiangChoices = false) {
       document.getElementById('popupReminderTitle').textContent = title;
       document.getElementById('popupReminderDesc').textContent = desc;
+      const choicesEl = document.getElementById('popupExtraChoices');
+      if (showAfterSiangChoices) {
+        choicesEl.classList.remove('hidden');
+        choicesEl.classList.add('grid');
+      } else {
+        choicesEl.classList.add('hidden');
+        choicesEl.classList.remove('grid');
+      }
       const modal = document.getElementById('reminderPopup');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -760,7 +1385,6 @@ ${pendingList.length ? pendingList.join('\n') : '- Semua tugas tuntas 100%'}`;
       modal.classList.remove('flex');
     }
 
-    // Web Audio API Synthesizer (Suara Jernih Tanpa File Eksternal)
     function playAlarmSound() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -777,7 +1401,7 @@ ${pendingList.length ? pendingList.join('\n') : '- Semua tugas tuntas 100%'}`;
           osc.start(ctx.currentTime + idx * 0.16);
           osc.stop(ctx.currentTime + idx * 0.16 + 0.15);
         });
-      } catch (e) { console.log('Audio blocked until interaction'); }
+      } catch (e) {}
     }
 
     function playSuccessChime() {
@@ -797,10 +1421,8 @@ ${pendingList.length ? pendingList.join('\n') : '- Semua tugas tuntas 100%'}`;
       } catch (e) {}
     }
 
-    // ==========================================
     // KAMERA NATIVE HD + WATERMARK OTOMATIS
-    // ==========================================
-    async function openCamera(taskId, type) {
+    async function openCamera(taskId, captureKind, badgeLabel, slotKey = null) {
       const store = document.getElementById('storeName').value.trim();
       const staff = document.getElementById('staffName').value.trim();
       if (!store || !staff) {
@@ -810,12 +1432,40 @@ ${pendingList.length ? pendingList.join('\n') : '- Semua tugas tuntas 100%'}`;
       }
 
       const task = INITIAL_TASKS[currentShift].find(t => t.id === taskId);
-      currentCameraContext = { taskId, type, taskTitle: task.title };
+      const st = appState.completed[taskId] || {};
+      const opStatus = getOperationalStatus(currentShift, new Date());
 
-      document.getElementById('camBadgeType').textContent = type.toUpperCase();
-      document.getElementById('camBadgeType').className = `px-2.5 py-0.5 rounded-md text-xs font-extrabold uppercase ${type === 'before' ? 'bg-amber-500 text-slate-950' : 'bg-emerald-500 text-white'}`;
-      document.getElementById('camTaskTitle').textContent = task.title;
-      document.getElementById('camWatermarkPreview').textContent = `📍 ${store} | 👤 ${staff} | 📋 ${task.title} (${type.toUpperCase()})`;
+      let extraInfoText = '';
+      if (task.photoMode === 'branch_transfer') {
+        if (task.branchType === 'arrival' && st.fromBranch) {
+          extraInfoText = ` | Dari: ${st.fromBranch}`;
+        } else if (task.branchType === 'departure') {
+          extraInfoText = ` | Cabang: ${st.fromBranch || '-'} -> ${st.toBranch || '-'}`;
+        }
+      } else if (task.photoMode === 'custom_optional' && st.customActivityName) {
+        extraInfoText = ` | Kegiatan: ${st.customActivityName}`;
+      } else if (task.photoMode === 'hq_before_after_7' && st.hqInstructionName) {
+        extraInfoText = ` | Instruksi Pusat: ${st.hqInstructionName}`;
+      }
+
+      currentCameraContext = {
+        taskId,
+        captureKind,
+        badgeLabel: badgeLabel || 'FOTO',
+        slotKey,
+        taskTitle: task.title,
+        extraInfoText,
+        opStatus
+      };
+
+      document.getElementById('camBadgeType').textContent = `${badgeLabel || 'FOTO'} • ${opStatus.shortLabel}`;
+      document.getElementById('camBadgeType').className = `px-2.5 py-0.5 rounded-md text-xs font-extrabold uppercase ${
+        opStatus.code === 'LOYALITAS_KERJA' ? 'bg-amber-500 text-slate-950'
+          : opStatus.code === 'KENDALA_TERLAMBAT' ? 'bg-rose-600 text-white'
+          : captureKind.includes('before') ? 'bg-amber-500 text-slate-950' : 'bg-emerald-500 text-white'
+      }`;
+      document.getElementById('camTaskTitle').textContent = `${task.title}${extraInfoText}`;
+      document.getElementById('camWatermarkPreview').textContent = `📍 ${store} | 👤 ${staff} | 🕒 ${opStatus.shortLabel} | 📋 ${task.title}${extraInfoText} (${badgeLabel})`;
 
       const modal = document.getElementById('cameraModal');
       modal.classList.remove('hidden');
@@ -873,14 +1523,10 @@ ${pendingList.length ? pendingList.join('\n') : '- Semua tugas tuntas 100%'}`;
       canvas.width = video.videoWidth;
       canvas.height = video.videoHeight;
       const ctx = canvas.getContext('2d');
-
-      // Gambar frame video native resolusi penuh
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-      // Terapkan Watermark Profesional
       applyWatermarkToCanvas(ctx, canvas.width, canvas.height);
-
-      const finalDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      const finalDataUrl = canvas.toDataURL('image/jpeg', 0.90);
       saveCapturedPhoto(finalDataUrl);
       closeCamera();
     }
@@ -894,8 +1540,7 @@ ${pendingList.length ? pendingList.join('\n') : '- Semua tugas tuntas 100%'}`;
         const img = new Image();
         img.onload = function() {
           const canvas = document.getElementById('captureCanvas');
-          // Pertahankan resolusi tinggi namun aman untuk penyimpanan
-          const maxDim = 1600;
+          const maxDim = 1440;
           let w = img.width;
           let h = img.height;
           if (w > maxDim || h > maxDim) {
@@ -908,7 +1553,7 @@ ${pendingList.length ? pendingList.join('\n') : '- Semua tugas tuntas 100%'}`;
           ctx.drawImage(img, 0, 0, w, h);
           applyWatermarkToCanvas(ctx, w, h);
 
-          const finalDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+          const finalDataUrl = canvas.toDataURL('image/jpeg', 0.90);
           saveCapturedPhoto(finalDataUrl);
           closeCamera();
         };
@@ -921,68 +1566,88 @@ ${pendingList.length ? pendingList.join('\n') : '- Semua tugas tuntas 100%'}`;
       const store = appState.storeName || 'Toko';
       const staff = appState.staffName || 'Karyawan';
       const taskTitle = currentCameraContext.taskTitle;
-      const phase = currentCameraContext.type.toUpperCase();
-      const shiftLabel = currentShift === 'pagi' ? 'SHIFT PAGI' : 'SHIFT SIANG';
+      const badgeLabel = currentCameraContext.badgeLabel;
+      const extraInfoText = currentCameraContext.extraInfoText || '';
+      const opStatus = currentCameraContext.opStatus || getOperationalStatus(currentShift, new Date());
       const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'medium' }) + ' WIB';
 
-      const barHeight = Math.max(120, Math.round(height * 0.16));
+      const barHeight = Math.max(130, Math.round(height * 0.165));
       const pad = Math.round(width * 0.025);
 
-      // Background gradient gelap di bagian bawah foto agar tulisan kontras & tajam
       const grad = ctx.createLinearGradient(0, height - barHeight - 20, 0, height);
       grad.addColorStop(0, 'rgba(15, 23, 42, 0)');
-      grad.addColorStop(0.25, 'rgba(15, 23, 42, 0.82)');
-      grad.addColorStop(1, 'rgba(15, 23, 42, 0.95)');
+      grad.addColorStop(0.25, 'rgba(15, 23, 42, 0.84)');
+      grad.addColorStop(1, 'rgba(15, 23, 42, 0.96)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, height - barHeight - 20, width, barHeight + 20);
 
-      // Garis aksen warna di sisi kiri watermark
-      ctx.fillStyle = phase === 'BEFORE' ? '#f59e0b' : '#10b981';
+      const accentColor = opStatus.code === 'LOYALITAS_KERJA' ? '#f59e0b'
+        : opStatus.code === 'KENDALA_TERLAMBAT' ? '#f43f5e'
+        : currentCameraContext.captureKind.includes('before') ? '#f59e0b' : '#10b981';
+
+      ctx.fillStyle = accentColor;
       ctx.fillRect(pad, height - barHeight + 10, Math.max(6, Math.round(width * 0.008)), barHeight - 22);
 
       const textX = pad + Math.max(18, Math.round(width * 0.02));
-      const baseFontSize = Math.max(16, Math.round(width * 0.022));
+      const baseFontSize = Math.max(16, Math.round(width * 0.021));
 
-      // Baris 1: Status BEFORE/AFTER + Jenis Tugas
-      ctx.fillStyle = phase === 'BEFORE' ? '#fbbf24' : '#34d399';
-      ctx.font = `800 ${Math.round(baseFontSize * 1.05)}px "Plus Jakarta Sans", sans-serif`;
-      ctx.fillText(`[${phase} - ${shiftLabel}] ${taskTitle}`, textX, height - barHeight + baseFontSize + 12);
+      ctx.fillStyle = accentColor;
+      ctx.font = `800 ${Math.round(baseFontSize * 1.0)}px "Plus Jakarta Sans", sans-serif`;
+      ctx.fillText(`[${badgeLabel} • ${opStatus.shortLabel}] ${taskTitle}${extraInfoText}`, textX, height - barHeight + baseFontSize + 10);
 
-      // Baris 2: Tempat & Pelaksana
       ctx.fillStyle = '#ffffff';
-      ctx.font = `700 ${Math.round(baseFontSize * 0.92)}px "Plus Jakarta Sans", sans-serif`;
-      ctx.fillText(`Lokasi: ${store}   |   Pelaksana: ${staff}`, textX, height - barHeight + baseFontSize * 2.3 + 14);
+      ctx.font = `700 ${Math.round(baseFontSize * 0.9)}px "Plus Jakarta Sans", sans-serif`;
+      ctx.fillText(`Lokasi: ${store}   |   Pelaksana: ${staff}`, textX, height - barHeight + baseFontSize * 2.25 + 12);
 
-      // Baris 3: Waktu & Verifikasi Sistem
       ctx.fillStyle = '#cbd5e1';
-      ctx.font = `500 ${Math.round(baseFontSize * 0.8)}px "Plus Jakarta Sans", sans-serif`;
-      ctx.fillText(`Waktu: ${nowStr} • Verified StoreOps HD Camera`, textX, height - barHeight + baseFontSize * 3.4 + 16);
+      ctx.font = `500 ${Math.round(baseFontSize * 0.78)}px "Plus Jakarta Sans", sans-serif`;
+      ctx.fillText(`Waktu: ${nowStr} • Verified StoreOps HD Camera`, textX, height - barHeight + baseFontSize * 3.35 + 14);
     }
 
     function saveCapturedPhoto(dataUrl) {
-      const { taskId, type } = currentCameraContext;
+      const { taskId, captureKind, slotKey, opStatus } = currentCameraContext;
       if (!appState.completed[taskId]) appState.completed[taskId] = {};
-      if (type === 'before') {
+
+      if (captureKind === 'before') {
         appState.completed[taskId].beforeImg = dataUrl;
-      } else {
+      } else if (captureKind === 'after') {
         appState.completed[taskId].afterImg = dataUrl;
-        // Otomatis centang selesai jika foto After sudah diambil
         appState.completed[taskId].done = true;
         appState.completed[taskId].completedAt = new Date().toTimeString().slice(0, 5);
+        appState.completed[taskId].workModeLabel = opStatus?.shortLabel || '';
+      } else if (captureKind === 'multi' && slotKey) {
+        if (!appState.completed[taskId].multiImgs) appState.completed[taskId].multiImgs = {};
+        appState.completed[taskId].multiImgs[slotKey] = dataUrl;
+        appState.completed[taskId].done = true;
+        appState.completed[taskId].completedAt = new Date().toTimeString().slice(0, 5);
+        appState.completed[taskId].workModeLabel = opStatus?.shortLabel || '';
+      } else if (captureKind === 'hq_before' && slotKey) {
+        if (!appState.completed[taskId].hqBeforeImgs) appState.completed[taskId].hqBeforeImgs = {};
+        appState.completed[taskId].hqBeforeImgs[slotKey] = dataUrl;
+      } else if (captureKind === 'hq_after' && slotKey) {
+        if (!appState.completed[taskId].hqAfterImgs) appState.completed[taskId].hqAfterImgs = {};
+        appState.completed[taskId].hqAfterImgs[slotKey] = dataUrl;
+        appState.completed[taskId].done = true;
+        appState.completed[taskId].completedAt = new Date().toTimeString().slice(0, 5);
+        appState.completed[taskId].workModeLabel = opStatus?.shortLabel || '';
+      } else {
+        appState.completed[taskId].singleImg = dataUrl;
+        appState.completed[taskId].done = true;
+        appState.completed[taskId].completedAt = new Date().toTimeString().slice(0, 5);
+        appState.completed[taskId].workModeLabel = opStatus?.shortLabel || '';
       }
+
       saveState();
       renderApp();
       playSuccessChime();
     }
 
-    function previewPhoto(taskId, type) {
-      const state = appState.completed[taskId];
-      const src = type === 'before' ? state.beforeImg : state.afterImg;
+    function previewPhotoData(src, filenameBase) {
       if (!src) return;
       document.getElementById('previewImgElement').src = src;
       const dlBtn = document.getElementById('downloadSinglePhotoBtn');
       dlBtn.href = src;
-      dlBtn.download = `${currentShift}_${taskId}_${type}_watermark.jpg`;
+      dlBtn.download = `${currentShift}_${filenameBase}_watermark.jpg`;
       const modal = document.getElementById('photoPreviewModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -994,115 +1659,178 @@ ${pendingList.length ? pendingList.join('\n') : '- Semua tugas tuntas 100%'}`;
       modal.classList.remove('flex');
     }
 
-    // ==========================================
-    // EXPORT LAPORAN: PDF, EXCEL, JPG & GOOGLE DRIVE
-    // ==========================================
+    // EXPORT LAPORAN: PDF, EXCEL, JPG & DRIVE
     function getReportFilename(ext) {
       const dateStr = new Date().toISOString().slice(0, 10);
       const storeSlug = (appState.storeName || 'Toko').replace(/[^a-zA-Z0-9]/g, '_');
       return `Laporan_Operasional_${storeSlug}_Shift_${currentShift.toUpperCase()}_${dateStr}.${ext}`;
     }
 
-    // 1. EXPORT PDF (LENGKAP DENGAN TABEL & LAMPIRAN FOTO BEFORE-AFTER)
     function exportToPDF() {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF('p', 'mm', 'a4');
       const shiftTitle = currentShift === 'pagi' ? 'SHIFT PAGI' : 'SHIFT SIANG';
-      const dateStr = new Date().toLocaleString('id-ID');
+      const now = new Date();
+      const dateStr = now.toLocaleString('id-ID');
+      const opStatus = getOperationalStatus(currentShift, now);
 
-      // Header Banner
       doc.setFillColor(30, 58, 138);
-      doc.rect(0, 0, 210, 28, 'F');
+      doc.rect(0, 0, 210, 30, 'F');
       doc.setTextColor(255, 255, 255);
-      doc.setFontSize(15);
+      doc.setFontSize(14);
       doc.setFont('helvetica', 'bold');
-      doc.text(`LAPORAN CHECKLIST & SERAH TERIMA TOKO (${shiftTitle})`, 14, 12);
-      doc.setFontSize(9.5);
+      doc.text(`LAPORAN CHECKLIST & SERAH TERIMA TOKO (${shiftTitle})`, 14, 11);
+      doc.setFontSize(9);
       doc.setFont('helvetica', 'normal');
-      doc.text(`Lokasi: ${appState.storeName || '-'}  |  Pelaksana: ${appState.staffName || '-'}  |  Waktu Cetak: ${dateStr}`, 14, 21);
+      doc.text(`Lokasi: ${appState.storeName || '-'}  |  Pelaksana: ${appState.staffName || '-'}  |  Status: ${opStatus.shortLabel}`, 14, 19);
+      doc.text(`Waktu Cetak: ${dateStr}  |  Durasi Pewaktu: ${formatHMS(timerSeconds)}`, 14, 25);
 
-      // Tabel Checklist
       const rows = INITIAL_TASKS[currentShift].map((t, idx) => {
         const st = appState.completed[t.id] || {};
+        let titleText = t.title;
+        if (t.photoMode === 'branch_transfer') {
+          if (t.branchType === 'arrival' && st.fromBranch) titleText += ` (Dari: ${st.fromBranch})`;
+          if (t.branchType === 'departure' && (st.fromBranch || st.toBranch)) titleText += ` (${st.fromBranch || '-'} -> ${st.toBranch || '-'})`;
+        } else if (t.photoMode === 'custom_optional' && st.customActivityName) {
+          titleText += `: ${st.customActivityName}`;
+        } else if (t.photoMode === 'hq_before_after_7' && st.hqInstructionName) {
+          titleText += `: ${st.hqInstructionName}`;
+        }
+
+        const statusText = st.done
+          ? `SELESAI (${st.completedAt || '-'})${st.workModeLabel && (st.workModeLabel === 'LOYALITAS KERJA' || st.workModeLabel === 'SO OPSIONAL' || st.workModeLabel === 'KENDALA TERLAMBAT') ? ' [' + st.workModeLabel + ']' : ''}`
+          : 'BELUM';
         return [
           idx + 1,
           t.time,
-          t.title,
-          st.done ? `SELESAI (${st.completedAt || '-'})` : 'BELUM',
-          `${st.beforeImg ? 'Ada' : '-'} / ${st.afterImg ? 'Ada' : '-'}`
+          titleText,
+          statusText,
+          getPhotoCountSummary(t, st)
         ];
       });
 
       doc.autoTable({
-        startY: 34,
-        head: [['No', 'Jam', 'Jenis Tugas Operasional', 'Status', 'Foto B/A']],
+        startY: 35,
+        head: [['No', 'Jam', 'Jenis Tugas Operasional', 'Status', 'Foto']],
         body: rows,
         theme: 'grid',
         headStyles: { fillColor: [37, 99, 235], fontSize: 9 },
-        bodyStyles: { fontSize: 8.5 },
+        bodyStyles: { fontSize: 8.2 },
         columnStyles: {
           0: { cellWidth: 10 },
-          1: { cellWidth: 16 },
-          2: { cellWidth: 104 },
-          3: { cellWidth: 30 },
-          4: { cellWidth: 22 }
+          1: { cellWidth: 15 },
+          2: { cellWidth: 94 },
+          3: { cellWidth: 36 },
+          4: { cellWidth: 27 }
         }
       });
 
-      // Catatan Serah Terima
       let finalY = doc.lastAutoTable.finalY + 8;
-      if (finalY > 250) { doc.addPage(); finalY = 15; }
+      if (finalY > 245) { doc.addPage(); finalY = 15; }
       doc.setTextColor(15, 23, 42);
       doc.setFontSize(10.5);
       doc.setFont('helvetica', 'bold');
-      doc.text('Catatan Serah Terima Pekerjaan:', 14, finalY);
+      doc.text('Catatan Serah Terima & Kondisi Luar Shift Siang:', 14, finalY);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(9);
-      const handoverText = appState.handover[currentShift] || 'Tidak ada catatan tambahan.';
+
+      let extraCondition = '';
+      if (appState.afterSiangStatus?.choice) {
+        const cLabel = appState.afterSiangStatus.choice === 'SO' ? 'SO Opsional' : 'Kendala Tutup Terlambat';
+        extraCondition = `[Kondisi Luar Shift Siang: ${cLabel}${appState.afterSiangStatus.reason ? ' - ' + appState.afterSiangStatus.reason : ''}]\n`;
+      }
+      const handoverText = extraCondition + (appState.handover[currentShift] || 'Tidak ada catatan tambahan.');
       const splitNotes = doc.splitTextToSize(handoverText, 182);
       doc.text(splitNotes, 14, finalY + 6);
 
-      // Halaman Lampiran Foto Before & After Ber-Watermark
-      const tasksWithPhotos = INITIAL_TASKS[currentShift].filter(t => appState.completed[t.id]?.beforeImg || appState.completed[t.id]?.afterImg);
-      if (tasksWithPhotos.length > 0) {
+      const photoEntries = [];
+      INITIAL_TASKS[currentShift].forEach((t) => {
+        const st = appState.completed[t.id] || {};
+        const customPrefix = getCustomTaskLabel(t, st);
+        if (st.beforeImg) photoEntries.push({ label: `${customPrefix} - BEFORE`, img: st.beforeImg });
+        if (st.afterImg) photoEntries.push({ label: `${customPrefix} - AFTER`, img: st.afterImg });
+        if (st.singleImg) {
+          let extra = '';
+          if (t.photoMode === 'branch_transfer') {
+            extra = t.branchType === 'arrival'
+              ? ` [Dari: ${st.fromBranch || '-'}]`
+              : ` [${st.fromBranch || '-'} -> ${st.toBranch || '-'}]`;
+          }
+          photoEntries.push({ label: `${customPrefix}${extra}`, img: st.singleImg });
+        }
+        if (st.multiImgs) {
+          Object.entries(st.multiImgs).forEach(([k, v]) => {
+            if (v) {
+              const num = k.replace('slot_', '');
+              photoEntries.push({ label: `${customPrefix} (${t.slotPrefix || 'Unit'} #${num})`, img: v });
+            }
+          });
+        }
+        if (st.hqBeforeImgs) {
+          Object.entries(st.hqBeforeImgs).forEach(([k, v]) => {
+            if (v) {
+              const num = k.replace('hq_', '');
+              photoEntries.push({ label: `${customPrefix} [BEFORE #${num}]`, img: v });
+            }
+          });
+        }
+        if (st.hqAfterImgs) {
+          Object.entries(st.hqAfterImgs).forEach(([k, v]) => {
+            if (v) {
+              const num = k.replace('hq_', '');
+              photoEntries.push({ label: `${customPrefix} [AFTER #${num}]`, img: v });
+            }
+          });
+        }
+      });
+
+      if (photoEntries.length > 0) {
         doc.addPage();
         doc.setFontSize(13);
         doc.setFont('helvetica', 'bold');
-        doc.text('LAMPIRAN DOKUMENTASI FOTO BEFORE & AFTER (BER-WATERMARK)', 14, 16);
+        doc.text('LAMPIRAN DOKUMENTASI FOTO BER-WATERMARK', 14, 16);
         let yPos = 24;
 
-        tasksWithPhotos.forEach((t) => {
-          const st = appState.completed[t.id];
+        for (let i = 0; i < photoEntries.length; i += 2) {
           if (yPos > 225) { doc.addPage(); yPos = 18; }
-          doc.setFontSize(9.5);
-          doc.setFont('helvetica', 'bold');
-          doc.text(`• ${t.title}`, 14, yPos);
-          yPos += 4;
+          const left = photoEntries[i];
+          const right = photoEntries[i + 1];
 
-          if (st.beforeImg) {
-            doc.addImage(st.beforeImg, 'JPEG', 14, yPos, 86, 52);
+          doc.setFontSize(8.5);
+          doc.setFont('helvetica', 'bold');
+          doc.text(doc.splitTextToSize(left.label, 86)[0], 14, yPos);
+          doc.addImage(left.img, 'JPEG', 14, yPos + 3, 86, 50);
+
+          if (right) {
+            doc.text(doc.splitTextToSize(right.label, 86)[0], 106, yPos);
+            doc.addImage(right.img, 'JPEG', 106, yPos + 3, 86, 50);
           }
-          if (st.afterImg) {
-            doc.addImage(st.afterImg, 'JPEG', 106, yPos, 86, 52);
-          }
-          yPos += 58;
-        });
+          yPos += 60;
+        }
       }
 
       doc.save(getReportFilename('pdf'));
     }
 
-    // 2. EXPORT EXCEL (.XLSX)
     function exportToExcel() {
       const shiftTitle = currentShift === 'pagi' ? 'Shift Pagi' : 'Shift Siang';
+      const now = new Date();
+      const opStatus = getOperationalStatus(currentShift, now);
+      const afterChoice = appState.afterSiangStatus?.choice || '-';
+      const afterReason = appState.afterSiangStatus?.reason || '-';
+
       const data = [
         ['LAPORAN OPERASIONAL & CHECKLIST TOKO'],
         ['Nama Toko / Lokasi', appState.storeName || '-'],
         ['Pelaksana Kegiatan', appState.staffName || '-'],
         ['Shift', shiftTitle],
-        ['Tanggal Export', new Date().toLocaleString('id-ID')],
+        ['Status Waktu Saat Export', opStatus.label],
+        ['Pilihan Luar Shift Siang', afterChoice === 'SO' ? 'SO Opsional' : afterChoice === 'DELAY' ? 'Kendala Tutup Terlambat' : '-'],
+        ['Keterangan SO / Kendala', afterReason],
+        ['Durasi Pewaktu', formatHMS(timerSeconds)],
+        ['Tanggal Export', now.toLocaleString('id-ID')],
         [],
-        ['No', 'Jadwal', 'Jenis Tugas', 'Deskripsi SOP', 'Status', 'Jam Selesai', 'Foto Before', 'Foto After']
+        ['No', 'Jadwal', 'Jenis Tugas / Isian Manual', 'Cabang Asal', 'Cabang Tujuan', 'Status', 'Jam Selesai', 'Status Waktu Kerja', 'Ringkasan Foto']
       ];
 
       INITIAL_TASKS[currentShift].forEach((t, i) => {
@@ -1110,12 +1838,13 @@ ${pendingList.length ? pendingList.join('\n') : '- Semua tugas tuntas 100%'}`;
         data.push([
           i + 1,
           t.time,
-          t.title,
-          t.desc,
+          getCustomTaskLabel(t, st),
+          st.fromBranch || '-',
+          t.branchType === 'departure' ? (st.toBranch || '-') : '-',
           st.done ? 'SELESAI' : 'BELUM DIKERJAKAN',
           st.completedAt || '-',
-          st.beforeImg ? 'Tersedia (Ber-Watermark)' : 'Tidak Ada',
-          st.afterImg ? 'Tersedia (Ber-Watermark)' : 'Tidak Ada'
+          st.workModeLabel || '-',
+          getPhotoCountSummary(t, st)
         ]);
       });
 
@@ -1129,13 +1858,14 @@ ${pendingList.length ? pendingList.join('\n') : '- Semua tugas tuntas 100%'}`;
       XLSX.writeFile(wb, getReportFilename('xlsx'));
     }
 
-    // 3. EXPORT JPG LAPORAN BER-WATERMARK (SIAP KIRIM WHATSAPP / DRIVE)
     function exportToJPG() {
       const list = INITIAL_TASKS[currentShift];
+      const now = new Date();
+      const opStatus = getOperationalStatus(currentShift, now);
       const canvas = document.createElement('canvas');
       const width = 1080;
       const rowHeight = 46;
-      const headerHeight = 250;
+      const headerHeight = 255;
       const footerHeight = 240;
       const height = headerHeight + (list.length * rowHeight) + footerHeight;
 
@@ -1143,25 +1873,22 @@ ${pendingList.length ? pendingList.join('\n') : '- Semua tugas tuntas 100%'}`;
       canvas.height = height;
       const ctx = canvas.getContext('2d');
 
-      // Background Putih Bersih
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, width, height);
 
-      // Header Biru Modern
       ctx.fillStyle = '#1e3a8a';
-      ctx.fillRect(0, 0, width, 195);
+      ctx.fillRect(0, 0, width, 200);
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 34px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(`LAPORAN CHECKLIST TOKO - SHIFT ${currentShift.toUpperCase()}`, 45, 65);
+      ctx.font = '800 30px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`LAPORAN CHECKLIST - SHIFT ${currentShift.toUpperCase()} (${opStatus.shortLabel})`, 45, 62);
 
       ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
       ctx.fillStyle = '#bfdbfe';
       ctx.fillText(`Lokasi: ${appState.storeName || '-'}  |  Pelaksana: ${appState.staffName || '-'}`, 45, 112);
-      ctx.fillText(`Waktu Laporan: ${new Date().toLocaleString('id-ID')} WIB`, 45, 150);
+      ctx.fillText(`Waktu Laporan: ${now.toLocaleString('id-ID')} WIB`, 45, 152);
 
-      // Tabel Daftar Tugas
-      let y = 235;
+      let y = 240;
       list.forEach((t, idx) => {
         const st = appState.completed[t.id] || {};
         if (idx % 2 === 0) {
@@ -1173,19 +1900,24 @@ ${pendingList.length ? pendingList.join('\n') : '- Semua tugas tuntas 100%'}`;
         ctx.font = '800 20px "Plus Jakarta Sans", sans-serif';
         ctx.fillText(st.done ? '✔ SELESAI' : '✘ BELUM', 50, y);
 
+        let branchTag = '';
+        if (t.photoMode === 'branch_transfer') {
+          branchTag = t.branchType === 'arrival'
+            ? ` [${st.fromBranch || '-'}]`
+            : ` [${st.fromBranch || '-'}->${st.toBranch || '-'}]`;
+        }
+
         ctx.fillStyle = '#0f172a';
-        ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText(`${idx + 1}. [${t.time}] ${t.title}`, 200, y);
+        ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(`${idx + 1}. [${t.time}] ${getCustomTaskLabel(t, st)}${branchTag}`, 200, y);
 
         ctx.fillStyle = '#475569';
-        ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
-        const fotoTag = `B:${st.beforeImg ? 'OK' : '-'} | A:${st.afterImg ? 'OK' : '-'}`;
-        ctx.fillText(fotoTag, width - 190, y);
+        ctx.font = '600 16px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(getPhotoCountSummary(t, st), width - 220, y);
 
         y += rowHeight;
       });
 
-      // Watermark & Ringkasan Bawah
       ctx.fillStyle = '#0f172a';
       ctx.fillRect(0, height - 180, width, 180);
 
@@ -1207,23 +1939,22 @@ ${pendingList.length ? pendingList.join('\n') : '- Semua tugas tuntas 100%'}`;
       link.click();
     }
 
-    // 4. SIMPAN & BUKA FOLDER GOOGLE DRIVE TUJUAN
     function saveAndOpenGoogleDrive() {
-      // Unduh PDF & JPG otomatis terlebih dahulu agar siap langsung di-upload/drop ke folder Drive
       exportToPDF();
       setTimeout(() => {
         window.open(GOOGLE_DRIVE_FOLDER_URL, '_blank', 'noopener,noreferrer');
       }, 600);
     }
 
-    // RESET SHIFT HARI BARU
     function resetCurrentShift() {
       if (!confirm(`Yakin ingin mereset seluruh centang dan foto pada Shift ${currentShift.toUpperCase()} untuk memulai hari baru?`)) return;
       INITIAL_TASKS[currentShift].forEach(t => {
         delete appState.completed[t.id];
       });
       appState.handover[currentShift] = '';
+      appState.afterSiangStatus = { choice: '', reason: '' };
       saveState();
+      renderAfterSiangUI();
       renderApp();
     }
   </script>
