@@ -231,7 +231,58 @@
       </div>
     </section>
 
-    <!-- CARD 1: IDENTITAS TEMPAT & PELAKSANA -->
+    <!-- CARD 0 (BARU): MULTI-USER DARI FILE EXCEL -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+          <i class="fas fa-users-gear text-emerald-600"></i> Login Multi-User (Data Excel)
+        </h2>
+        <span id="excelUserCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+          0 User Dimuat
+        </span>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+        <div class="text-xs text-slate-700">
+          <span class="font-bold text-emerald-900 block">Upload file Excel user (.xlsx / .xls / .csv)</span>
+          <span class="text-[11px] text-slate-600">Kolom: kd_user, nm_user, pass, sec_level, void, retur, kd_store, nlimit</span>
+        </div>
+        <label class="py-2 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow active:scale-95 transition whitespace-nowrap">
+          <i class="fas fa-file-upload"></i>
+          <span>Pilih File Excel</span>
+          <input type="file" id="excelUsersInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelUsersUpload(event)">
+        </label>
+      </div>
+
+      <div id="excelLoginForm" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Kode User (kd_user)</label>
+          <input type="text" id="loginKdUser" placeholder="Contoh: 418 atau 769"
+            class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Password (pass)</label>
+          <input type="password" id="loginPass" placeholder="Masukkan pass..."
+            class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+        </div>
+        <div class="flex items-end">
+          <button type="button" onclick="loginWithExcelUser()"
+            class="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow active:scale-95 transition">
+            <i class="fas fa-right-to-bracket"></i>
+            <span>Masuk User</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="activeUserBanner" class="hidden p-3 rounded-xl bg-blue-50 border border-blue-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div id="activeUserInfoText" class="text-slate-800 font-semibold"></div>
+        <button type="button" onclick="logoutExcelUser()" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-[11px]">
+          <i class="fas fa-right-from-bracket mr-1"></i> Keluar User
+        </button>
+      </div>
+    </section>
+
+    <!-- CARD 1: IDENTITAS TEMPAT, NAMA JALAN/TEMPAT (GPS) & PELAKSANA -->
     <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3.5">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-2">
@@ -247,7 +298,7 @@
           <label class="block text-xs font-bold text-slate-600 mb-1">Nama Toko / Cabang / Lokasi</label>
           <div class="relative">
             <i class="fas fa-map-marker-alt absolute left-3.5 top-3 text-slate-400 text-sm"></i>
-            <input type="text" id="storeName" placeholder="Contoh: Toko Cabang Sragen 01" 
+            <input type="text" id="storeName" placeholder="Contoh: AM024 / Toko Cabang Sragen 01" 
               class="w-full pl-9 pr-3 py-2.5 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
               oninput="saveMeta()">
           </div>
@@ -261,6 +312,27 @@
               oninput="saveMeta()">
           </div>
         </div>
+      </div>
+
+      <!-- LOKASI NAMA JALAN / NAMA TEMPAT DARI TITIK GPS (BUKAN KOORDINAT) -->
+      <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="text-xs font-bold text-sky-950 flex items-center gap-1.5">
+            <i class="fas fa-road text-sky-600"></i>
+            Nama Jalan / Nama Tempat Lokasi GPS (Bukan Koordinat)
+          </label>
+          <button type="button" id="btnDetectPlace" onclick="detectPlaceNameFromGPS()"
+            class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px] flex items-center gap-1.5 shadow-sm active:scale-95 transition">
+            <i class="fas fa-location-crosshairs"></i>
+            <span id="detectPlaceText">Deteksi Nama Jalan/Tempat</span>
+          </button>
+        </div>
+        <input type="text" id="placeAddressName" placeholder="Contoh: Jl. Raya Sukowati, Sragen / Area Toko..."
+          oninput="savePlaceAddress()"
+          class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-white border border-sky-300 rounded-xl focus:ring-2 focus:ring-sky-500 outline-none">
+        <p id="placeDetectStatus" class="text-[11px] text-sky-800">
+          Otomatis menerjemahkan titik GPS menjadi nama jalan atau nama tempat terdekat (dapat diedit manual).
+        </p>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
@@ -528,7 +600,7 @@
   <!-- JAVASCRIPT LOGIC -->
   <script>
     const GOOGLE_DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/1dgR4ToclhrVbgQQphxb0q7ehCWKRWBuB";
-    const BUY_ME_COFFEE_URL = "https://buymeacoffee.com/USERNAME_ANDA"; // Ganti USERNAME_ANDA dengan akun Buy Me a Coffee Anda
+    const BUY_ME_COFFEE_URL = "https://buymeacoffee.com/USERNAME_ANDA";
     const MULTI_SLOT_COUNT = 12;
     const HQ_BA_SLOT_COUNT = 7;
 
@@ -623,7 +695,10 @@
     let appState = {
       storeName: '',
       staffName: '',
+      placeAddressName: '',
       cs77Logo: '',
+      excelUsers: [],
+      loggedInUser: null,
       completed: {},
       handover: { pagi: '', siang: '' },
       afterSiangStatus: { choice: '', reason: '' }
@@ -635,7 +710,6 @@
     let mediaStream = null;
     let useFrontCamera = false;
 
-    // Pewaktu (Stopwatch / Countdown)
     let timerSeconds = 0;
     let timerInterval = null;
     let countdownMode = false;
@@ -646,6 +720,7 @@
 
       loadState();
       renderCs77Logo();
+      renderExcelUserUI();
       updateTimerDisplay();
       renderAfterSiangUI();
       updateLiveClock();
@@ -655,21 +730,23 @@
     });
 
     function loadState() {
-      const saved = localStorage.getItem('storeops_checklist_v5');
+      const saved = localStorage.getItem('storeops_checklist_v6');
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
           appState = { ...appState, ...parsed };
           if (!appState.afterSiangStatus) appState.afterSiangStatus = { choice: '', reason: '' };
+          if (!Array.isArray(appState.excelUsers)) appState.excelUsers = [];
         } catch (e) { console.error(e); }
       }
       document.getElementById('storeName').value = appState.storeName || '';
       document.getElementById('staffName').value = appState.staffName || '';
+      document.getElementById('placeAddressName').value = appState.placeAddressName || '';
     }
 
     function saveState() {
       try {
-        localStorage.setItem('storeops_checklist_v5', JSON.stringify(appState));
+        localStorage.setItem('storeops_checklist_v6', JSON.stringify(appState));
       } catch (e) {
         alert('Memori penyimpanan browser penuh karena jumlah foto sangat banyak. Silakan Export laporan PDF/Excel sekarang lalu reset jika perlu.');
       }
@@ -679,6 +756,194 @@
       appState.storeName = document.getElementById('storeName').value.trim();
       appState.staffName = document.getElementById('staffName').value.trim();
       saveState();
+    }
+
+    function savePlaceAddress() {
+      appState.placeAddressName = document.getElementById('placeAddressName').value.trim();
+      saveState();
+    }
+
+    // ==========================================
+    // MULTI-USER DARI FILE EXCEL
+    // ==========================================
+    function normalizeRowKeys(row) {
+      const map = {};
+      Object.keys(row || {}).forEach(k => {
+        const cleanKey = String(k).trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+        map[cleanKey] = row[k];
+      });
+      return {
+        kd_user: String(map.kduser ?? map.kodeuser ?? map.userid ?? '').trim(),
+        nm_user: String(map.nmuser ?? map.namauser ?? map.nama ?? '').trim(),
+        pass: String(map.pass ?? map.password ?? map.pin ?? '').trim(),
+        sec_level: String(map.seclevel ?? map.level ?? '').trim(),
+        void: String(map.void ?? '').trim(),
+        retur: String(map.retur ?? '').trim(),
+        kd_store: String(map.kdstore ?? map.kodestore ?? map.toko ?? map.store ?? '').trim(),
+        nlimit: String(map.nlimit ?? map.limit ?? '').trim()
+      };
+    }
+
+    function handleExcelUsersUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[firstSheetName];
+          const rawRows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+
+          const parsedUsers = rawRows
+            .map(normalizeRowKeys)
+            .filter(u => u.kd_user && u.nm_user);
+
+          if (parsedUsers.length === 0) {
+            alert('Tidak ditemukan baris user valid. Pastikan kolom kd_user dan nm_user tersedia di sheet pertama.');
+            return;
+          }
+
+          appState.excelUsers = parsedUsers;
+          saveState();
+          renderExcelUserUI();
+          alert(`Berhasil memuat ${parsedUsers.length} data user dari file Excel.`);
+        } catch (err) {
+          alert('Gagal membaca file Excel. Pastikan format file .xlsx, .xls, atau .csv valid.');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function loginWithExcelUser() {
+      const kdInput = document.getElementById('loginKdUser').value.trim();
+      const passInput = document.getElementById('loginPass').value.trim();
+
+      if (!appState.excelUsers || appState.excelUsers.length === 0) {
+        alert('Silakan upload file Excel data user terlebih dahulu.');
+        return;
+      }
+      if (!kdInput || !passInput) {
+        alert('Masukkan kd_user dan pass terlebih dahulu.');
+        return;
+      }
+
+      const found = appState.excelUsers.find(
+        u => u.kd_user.toLowerCase() === kdInput.toLowerCase() && u.pass === passInput
+      );
+
+      if (!found) {
+        alert('Login gagal: kd_user atau pass tidak cocok dengan data di file Excel.');
+        return;
+      }
+
+      appState.loggedInUser = found;
+      appState.staffName = found.nm_user;
+      if (found.kd_store) {
+        appState.storeName = found.kd_store;
+      }
+
+      document.getElementById('staffName').value = appState.staffName;
+      document.getElementById('storeName').value = appState.storeName;
+      document.getElementById('loginPass').value = '';
+
+      saveState();
+      renderExcelUserUI();
+      playSuccessChime();
+    }
+
+    function logoutExcelUser() {
+      appState.loggedInUser = null;
+      saveState();
+      renderExcelUserUI();
+    }
+
+    function renderExcelUserUI() {
+      const countBadge = document.getElementById('excelUserCountBadge');
+      const banner = document.getElementById('activeUserBanner');
+      const infoText = document.getElementById('activeUserInfoText');
+      const totalUsers = (appState.excelUsers || []).length;
+
+      countBadge.textContent = `${totalUsers} User Dimuat`;
+      countBadge.className = totalUsers > 0
+        ? 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300'
+        : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200';
+
+      if (appState.loggedInUser) {
+        const u = appState.loggedInUser;
+        banner.classList.remove('hidden');
+        infoText.textContent = `Aktif: ${u.nm_user} (KD: ${u.kd_user} | Store: ${u.kd_store || '-'} | Level: ${u.sec_level || '-'} | Void: ${u.void || '-'} | Retur: ${u.retur || '-'} | Limit: ${u.nlimit || '-'})`;
+      } else {
+        banner.classList.add('hidden');
+        infoText.textContent = '';
+      }
+    }
+
+    // ==========================================
+    // NAMA JALAN / NAMA TEMPAT DARI GPS (BUKAN KOORDINAT)
+    // ==========================================
+    async function detectPlaceNameFromGPS() {
+      if (!navigator.geolocation) {
+        alert('Perangkat/browser tidak mendukung geolokasi GPS.');
+        return;
+      }
+
+      const btnText = document.getElementById('detectPlaceText');
+      const statusEl = document.getElementById('placeDetectStatus');
+      const originalBtnLabel = btnText.textContent;
+      btnText.textContent = 'Mencari Jalan/Tempat...';
+      statusEl.textContent = 'Mengambil titik GPS dan menerjemahkan ke nama jalan/tempat...';
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          try {
+            const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&zoom=18&addressdetails=1`;
+            const resp = await fetch(url, {
+              headers: { 'Accept': 'application/json' }
+            });
+            const data = await resp.json();
+            const addr = data.address || {};
+
+            const placePoi = addr.amenity || addr.shop || addr.building || addr.tourism || addr.leisure || '';
+            const road = addr.road || addr.pedestrian || addr.footway || addr.path || '';
+            const area = addr.suburb || addr.village || addr.neighbourhood || addr.city_district || '';
+            const city = addr.city || addr.town || addr.county || '';
+
+            const parts = [];
+            if (placePoi && placePoi.toLowerCase() !== road.toLowerCase()) parts.push(placePoi);
+            if (road) parts.push(road);
+            if (area) parts.push(area);
+            if (city) parts.push(city);
+
+            let resolvedName = parts.join(', ');
+            if (!resolvedName && data.display_name) {
+              resolvedName = String(data.display_name).split(',').slice(0, 3).join(',').trim();
+            }
+
+            if (resolvedName) {
+              appState.placeAddressName = resolvedName;
+              document.getElementById('placeAddressName').value = resolvedName;
+              saveState();
+              statusEl.textContent = 'Nama jalan/tempat berhasil terdeteksi otomatis (bukan koordinat).';
+            } else {
+              statusEl.textContent = 'Nama jalan/tempat tidak ditemukan otomatis; silakan ketik nama jalan/tempat secara manual.';
+            }
+          } catch (err) {
+            statusEl.textContent = 'Gagal mengambil nama jalan/tempat secara otomatis; silakan ketik manual pada kolom di atas.';
+          } finally {
+            btnText.textContent = originalBtnLabel;
+          }
+        },
+        () => {
+          btnText.textContent = originalBtnLabel;
+          statusEl.textContent = 'Izin lokasi GPS ditolak/tidak aktif; silakan ketik nama jalan atau nama tempat secara manual.';
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      );
     }
 
     // LOGO CS77
@@ -1291,11 +1556,12 @@
         afterSiangNote = `\nStatus Luar Shift Siang: ${labelChoice}${appState.afterSiangStatus.reason ? ' — ' + appState.afterSiangStatus.reason : ''}`;
       }
 
+      const placeLine = appState.placeAddressName ? `\nJalan/Tempat: ${appState.placeAddressName}` : '';
       const targetShift = currentShift === 'pagi' ? 'SHIFT SIANG' : 'SHIFT PAGI BESOK';
       const summary = 
 `SERAH TERIMA DARI ${currentShift.toUpperCase()} KE ${targetShift}
 Status Waktu Saat Ini: ${opStatus.label}${afterSiangNote}
-Pelaksana: ${appState.staffName || '-'} | Toko: ${appState.storeName || '-'}
+Pelaksana: ${appState.staffName || '-'} | Toko: ${appState.storeName || '-'}${placeLine}
 
 [PEKERJAAN SUDAH SELESAI (${doneList.length}/${list.length})]:
 ${doneList.length ? doneList.join('\n') : '- Belum ada tugas selesai'}
@@ -1465,7 +1731,8 @@ ${pendingList.length ? pendingList.join('\n') : '- Semua tugas tuntas 100%'}`;
           : captureKind.includes('before') ? 'bg-amber-500 text-slate-950' : 'bg-emerald-500 text-white'
       }`;
       document.getElementById('camTaskTitle').textContent = `${task.title}${extraInfoText}`;
-      document.getElementById('camWatermarkPreview').textContent = `📍 ${store} | 👤 ${staff} | 🕒 ${opStatus.shortLabel} | 📋 ${task.title}${extraInfoText} (${badgeLabel})`;
+      const placeTag = appState.placeAddressName ? ` | 🛣️ ${appState.placeAddressName}` : '';
+      document.getElementById('camWatermarkPreview').textContent = `📍 ${store}${placeTag} | 👤 ${staff} | 🕒 ${opStatus.shortLabel} | 📋 ${task.title}${extraInfoText} (${badgeLabel})`;
 
       const modal = document.getElementById('cameraModal');
       modal.classList.remove('hidden');
@@ -1565,13 +1832,14 @@ ${pendingList.length ? pendingList.join('\n') : '- Semua tugas tuntas 100%'}`;
     function applyWatermarkToCanvas(ctx, width, height) {
       const store = appState.storeName || 'Toko';
       const staff = appState.staffName || 'Karyawan';
+      const placeName = appState.placeAddressName || '';
       const taskTitle = currentCameraContext.taskTitle;
       const badgeLabel = currentCameraContext.badgeLabel;
       const extraInfoText = currentCameraContext.extraInfoText || '';
       const opStatus = currentCameraContext.opStatus || getOperationalStatus(currentShift, new Date());
       const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'medium' }) + ' WIB';
 
-      const barHeight = Math.max(130, Math.round(height * 0.165));
+      const barHeight = Math.max(150, Math.round(height * 0.19));
       const pad = Math.round(width * 0.025);
 
       const grad = ctx.createLinearGradient(0, height - barHeight - 20, 0, height);
@@ -1599,9 +1867,13 @@ ${pendingList.length ? pendingList.join('\n') : '- Semua tugas tuntas 100%'}`;
       ctx.font = `700 ${Math.round(baseFontSize * 0.9)}px "Plus Jakarta Sans", sans-serif`;
       ctx.fillText(`Lokasi: ${store}   |   Pelaksana: ${staff}`, textX, height - barHeight + baseFontSize * 2.25 + 12);
 
+      let line3 = `Waktu: ${nowStr} • Verified StoreOps HD Camera`;
+      if (placeName) {
+        line3 = `Tempat/Jalan: ${placeName}   |   ${nowStr}`;
+      }
       ctx.fillStyle = '#cbd5e1';
       ctx.font = `500 ${Math.round(baseFontSize * 0.78)}px "Plus Jakarta Sans", sans-serif`;
-      ctx.fillText(`Waktu: ${nowStr} • Verified StoreOps HD Camera`, textX, height - barHeight + baseFontSize * 3.35 + 14);
+      ctx.fillText(line3, textX, height - barHeight + baseFontSize * 3.35 + 14);
     }
 
     function saveCapturedPhoto(dataUrl) {
@@ -1675,15 +1947,16 @@ ${pendingList.length ? pendingList.join('\n') : '- Semua tugas tuntas 100%'}`;
       const opStatus = getOperationalStatus(currentShift, now);
 
       doc.setFillColor(30, 58, 138);
-      doc.rect(0, 0, 210, 30, 'F');
+      doc.rect(0, 0, 210, 34, 'F');
       doc.setTextColor(255, 255, 255);
       doc.setFontSize(14);
       doc.setFont('helvetica', 'bold');
       doc.text(`LAPORAN CHECKLIST & SERAH TERIMA TOKO (${shiftTitle})`, 14, 11);
       doc.setFontSize(9);
       doc.setFont('helvetica', 'normal');
-      doc.text(`Lokasi: ${appState.storeName || '-'}  |  Pelaksana: ${appState.staffName || '-'}  |  Status: ${opStatus.shortLabel}`, 14, 19);
-      doc.text(`Waktu Cetak: ${dateStr}  |  Durasi Pewaktu: ${formatHMS(timerSeconds)}`, 14, 25);
+      doc.text(`Lokasi: ${appState.storeName || '-'}  |  Pelaksana: ${appState.staffName || '-'}  |  Status: ${opStatus.shortLabel}`, 14, 18);
+      doc.text(`Jalan/Tempat: ${appState.placeAddressName || '-'}`, 14, 24);
+      doc.text(`Waktu Cetak: ${dateStr}  |  Durasi Pewaktu: ${formatHMS(timerSeconds)}`, 14, 30);
 
       const rows = INITIAL_TASKS[currentShift].map((t, idx) => {
         const st = appState.completed[t.id] || {};
@@ -1710,7 +1983,7 @@ ${pendingList.length ? pendingList.join('\n') : '- Semua tugas tuntas 100%'}`;
       });
 
       doc.autoTable({
-        startY: 35,
+        startY: 38,
         head: [['No', 'Jam', 'Jenis Tugas Operasional', 'Status', 'Foto']],
         body: rows,
         theme: 'grid',
@@ -1822,6 +2095,7 @@ ${pendingList.length ? pendingList.join('\n') : '- Semua tugas tuntas 100%'}`;
       const data = [
         ['LAPORAN OPERASIONAL & CHECKLIST TOKO'],
         ['Nama Toko / Lokasi', appState.storeName || '-'],
+        ['Nama Jalan / Tempat', appState.placeAddressName || '-'],
         ['Pelaksana Kegiatan', appState.staffName || '-'],
         ['Shift', shiftTitle],
         ['Status Waktu Saat Export', opStatus.label],
@@ -1865,7 +2139,7 @@ ${pendingList.length ? pendingList.join('\n') : '- Semua tugas tuntas 100%'}`;
       const canvas = document.createElement('canvas');
       const width = 1080;
       const rowHeight = 46;
-      const headerHeight = 255;
+      const headerHeight = 275;
       const footerHeight = 240;
       const height = headerHeight + (list.length * rowHeight) + footerHeight;
 
@@ -1877,18 +2151,19 @@ ${pendingList.length ? pendingList.join('\n') : '- Semua tugas tuntas 100%'}`;
       ctx.fillRect(0, 0, width, height);
 
       ctx.fillStyle = '#1e3a8a';
-      ctx.fillRect(0, 0, width, 200);
+      ctx.fillRect(0, 0, width, 220);
 
       ctx.fillStyle = '#ffffff';
       ctx.font = '800 30px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(`LAPORAN CHECKLIST - SHIFT ${currentShift.toUpperCase()} (${opStatus.shortLabel})`, 45, 62);
+      ctx.fillText(`LAPORAN CHECKLIST - SHIFT ${currentShift.toUpperCase()} (${opStatus.shortLabel})`, 45, 58);
 
-      ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+      ctx.font = '600 21px "Plus Jakarta Sans", sans-serif';
       ctx.fillStyle = '#bfdbfe';
-      ctx.fillText(`Lokasi: ${appState.storeName || '-'}  |  Pelaksana: ${appState.staffName || '-'}`, 45, 112);
-      ctx.fillText(`Waktu Laporan: ${now.toLocaleString('id-ID')} WIB`, 45, 152);
+      ctx.fillText(`Lokasi: ${appState.storeName || '-'}  |  Pelaksana: ${appState.staffName || '-'}`, 45, 104);
+      ctx.fillText(`Jalan/Tempat: ${appState.placeAddressName || '-'}`, 45, 142);
+      ctx.fillText(`Waktu Laporan: ${now.toLocaleString('id-ID')} WIB`, 45, 180);
 
-      let y = 240;
+      let y = 260;
       list.forEach((t, idx) => {
         const st = appState.completed[t.id] || {};
         if (idx % 2 === 0) {
