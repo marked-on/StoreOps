@@ -231,27 +231,33 @@
       </div>
     </section>
 
-    <!-- CARD 0 (BARU): MULTI-USER DARI FILE EXCEL -->
+    <!-- CARD 0: MULTI-USER PERMANEN DARI GOOGLE SPREADSHEET & PANEL SUPER ADMIN (sec_level = 99) -->
     <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-2">
-          <i class="fas fa-users-gear text-emerald-600"></i> Login Multi-User (Data Excel)
+          <i class="fas fa-users-gear text-emerald-600"></i> Login Personil Toko (Google Sheets)
         </h2>
-        <span id="excelUserCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-          0 User Dimuat
-        </span>
+        <div class="flex items-center gap-1.5">
+          <span id="excelUserCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+            Memuat...
+          </span>
+          <button type="button" onclick="syncUsersFromGoogleSheet(true)"
+            class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] flex items-center gap-1 shadow-sm active:scale-95 transition"
+            title="Tarik ulang data personil terbaru dari Google Spreadsheet">
+            <i id="syncSheetIcon" class="fas fa-rotate"></i>
+            <span>Sync Sheet</span>
+          </button>
+        </div>
       </div>
 
-      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
-        <div class="text-xs text-slate-700">
-          <span class="font-bold text-emerald-900 block">Upload file Excel user (.xlsx / .xls / .csv)</span>
-          <span class="text-[11px] text-slate-600">Kolom: kd_user, nm_user, pass, sec_level, void, retur, kd_store, nlimit</span>
-        </div>
-        <label class="py-2 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow active:scale-95 transition whitespace-nowrap">
-          <i class="fas fa-file-upload"></i>
-          <span>Pilih File Excel</span>
-          <input type="file" id="excelUsersInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelUsersUpload(event)">
-        </label>
+      <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50/70 border border-emerald-200 text-[11px]">
+        <span id="sheetSyncStatusText" class="text-emerald-900 font-semibold">
+          Terhubung permanen ke Google Spreadsheet personil toko...
+        </span>
+        <a id="openGoogleSheetLink" href="#" target="_blank" rel="noopener noreferrer"
+          class="font-extrabold text-emerald-800 hover:underline whitespace-nowrap">
+          <i class="fas fa-arrow-up-right-from-square mr-1"></i>Buka Spreadsheet
+        </a>
       </div>
 
       <div id="excelLoginForm" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -263,6 +269,7 @@
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Password (pass)</label>
           <input type="password" id="loginPass" placeholder="Masukkan pass..."
+            onkeydown="if(event.key==='Enter') loginWithExcelUser()"
             class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
         </div>
         <div class="flex items-end">
@@ -279,6 +286,59 @@
         <button type="button" onclick="logoutExcelUser()" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-[11px]">
           <i class="fas fa-right-from-bracket mr-1"></i> Keluar User
         </button>
+      </div>
+
+      <!-- PANEL KHUSUS SUPER ADMIN (sec_level = 99) -->
+      <div id="superAdminPanel" class="hidden p-3.5 rounded-2xl bg-purple-50/90 border-2 border-purple-300 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-purple-950 flex items-center gap-1.5">
+            <i class="fas fa-shield-halved text-purple-700"></i>
+            Panel Super Admin (sec_level = 99) — Tambah Personil Toko
+          </span>
+          <button type="button" onclick="copyUsersTsvForSheet()"
+            class="px-2.5 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 text-white font-bold text-[11px] flex items-center gap-1 shadow-sm">
+            <i class="fas fa-copy"></i>
+            <span>Salin Baris untuk Sheet</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <input type="text" id="adminNewKdUser" placeholder="kd_user (misal: 820)"
+            class="px-2.5 py-2 bg-white border border-purple-300 rounded-xl font-semibold outline-none">
+          <input type="text" id="adminNewNmUser" placeholder="nm_user (Nama Lengkap)"
+            class="px-2.5 py-2 bg-white border border-purple-300 rounded-xl font-semibold outline-none col-span-2">
+          <input type="text" id="adminNewPass" placeholder="pass (Password)"
+            class="px-2.5 py-2 bg-white border border-purple-300 rounded-xl font-semibold outline-none">
+          <select id="adminNewSecLevel" class="px-2.5 py-2 bg-white border border-purple-300 rounded-xl font-semibold outline-none">
+            <option value="9">sec_level: 9 (Staff)</option>
+            <option value="99">sec_level: 99 (Super Admin)</option>
+          </select>
+          <input type="text" id="adminNewNoBox" value="1" placeholder="no_box (1)"
+            class="px-2.5 py-2 bg-white border border-purple-300 rounded-xl font-semibold outline-none">
+          <select id="adminNewVoid" class="px-2.5 py-2 bg-white border border-purple-300 rounded-xl font-semibold outline-none">
+            <option value="f">void: f</option>
+            <option value="t">void: t</option>
+          </select>
+          <select id="adminNewRetur" class="px-2.5 py-2 bg-white border border-purple-300 rounded-xl font-semibold outline-none">
+            <option value="f">retur: f</option>
+            <option value="t">retur: t</option>
+          </select>
+          <input type="text" id="adminNewKdStore" value="AM024" placeholder="kd_store (AM024)"
+            class="px-2.5 py-2 bg-white border border-purple-300 rounded-xl font-semibold outline-none">
+          <input type="text" id="adminNewNlimit" value="100000.00" placeholder="nlimit (100000.00)"
+            class="px-2.5 py-2 bg-white border border-purple-300 rounded-xl font-semibold outline-none">
+          <button type="button" onclick="adminAddNewUser()"
+            class="col-span-2 py-2 px-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow active:scale-95 transition">
+            <i class="fas fa-user-plus"></i>
+            <span>Tambah Personil</span>
+          </button>
+        </div>
+
+        <p class="text-[11px] text-purple-900">
+          Personil yang ditambahkan di sini langsung aktif untuk login di perangkat ini. Klik <strong>Salin Baris untuk Sheet</strong> lalu tempel (Paste) ke Google Spreadsheet agar tersinkron ke semua HP/PC toko.
+        </p>
+
+        <div id="adminUserListBox" class="max-h-36 overflow-y-auto bg-white rounded-xl border border-purple-200 p-2 text-[11px] space-y-1"></div>
       </div>
     </section>
 
@@ -601,6 +661,13 @@
   <script>
     const GOOGLE_DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/1dgR4ToclhrVbgQQphxb0q7ehCWKRWBuB";
     const BUY_ME_COFFEE_URL = "https://buymeacoffee.com/USERNAME_ANDA";
+
+    // KONFIGURASI GOOGLE SPREADSHEET PERSONIL TOKO (PERMANEN)
+    const USERS_SPREADSHEET_ID = "11YJ452QN5vJmKQD8cjBdi9952EKhnRBD7aw2uDM7IIA";
+    const USERS_SPREADSHEET_GID = "0";
+    const USERS_SPREADSHEET_EDIT_URL = `https://docs.google.com/spreadsheets/d/${USERS_SPREADSHEET_ID}/edit?gid=${USERS_SPREADSHEET_GID}#gid=${USERS_SPREADSHEET_GID}`;
+    const USERS_SPREADSHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${USERS_SPREADSHEET_ID}/gviz/tq?tqx=out:csv&gid=${USERS_SPREADSHEET_GID}`;
+
     const MULTI_SLOT_COUNT = 12;
     const HQ_BA_SLOT_COUNT = 7;
 
@@ -697,7 +764,8 @@
       staffName: '',
       placeAddressName: '',
       cs77Logo: '',
-      excelUsers: [],
+      sheetUsers: [],
+      localAddedUsers: [],
       loggedInUser: null,
       completed: {},
       handover: { pagi: '', siang: '' },
@@ -718,9 +786,13 @@
       const bmcEl = document.getElementById('buyMeCoffeeLink');
       if (bmcEl) bmcEl.href = BUY_ME_COFFEE_URL;
 
+      const sheetLinkEl = document.getElementById('openGoogleSheetLink');
+      if (sheetLinkEl) sheetLinkEl.href = USERS_SPREADSHEET_EDIT_URL;
+
       loadState();
       renderCs77Logo();
       renderExcelUserUI();
+      syncUsersFromGoogleSheet(false);
       updateTimerDisplay();
       renderAfterSiangUI();
       updateLiveClock();
@@ -730,13 +802,14 @@
     });
 
     function loadState() {
-      const saved = localStorage.getItem('storeops_checklist_v6');
+      const saved = localStorage.getItem('storeops_checklist_v7');
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
           appState = { ...appState, ...parsed };
           if (!appState.afterSiangStatus) appState.afterSiangStatus = { choice: '', reason: '' };
-          if (!Array.isArray(appState.excelUsers)) appState.excelUsers = [];
+          if (!Array.isArray(appState.sheetUsers)) appState.sheetUsers = [];
+          if (!Array.isArray(appState.localAddedUsers)) appState.localAddedUsers = [];
         } catch (e) { console.error(e); }
       }
       document.getElementById('storeName').value = appState.storeName || '';
@@ -746,7 +819,7 @@
 
     function saveState() {
       try {
-        localStorage.setItem('storeops_checklist_v6', JSON.stringify(appState));
+        localStorage.setItem('storeops_checklist_v7', JSON.stringify(appState));
       } catch (e) {
         alert('Memori penyimpanan browser penuh karena jumlah foto sangat banyak. Silakan Export laporan PDF/Excel sekarang lalu reset jika perlu.');
       }
@@ -764,7 +837,7 @@
     }
 
     // ==========================================
-    // MULTI-USER DARI FILE EXCEL
+    // MULTI-USER PERMANEN DARI GOOGLE SPREADSHEET & SUPER ADMIN (sec_level = 99)
     // ==========================================
     function normalizeRowKeys(row) {
       const map = {};
@@ -777,6 +850,7 @@
         nm_user: String(map.nmuser ?? map.namauser ?? map.nama ?? '').trim(),
         pass: String(map.pass ?? map.password ?? map.pin ?? '').trim(),
         sec_level: String(map.seclevel ?? map.level ?? '').trim(),
+        no_box: String(map.nobox ?? map.no ?? '').trim(),
         void: String(map.void ?? '').trim(),
         retur: String(map.retur ?? '').trim(),
         kd_store: String(map.kdstore ?? map.kodestore ?? map.toko ?? map.store ?? '').trim(),
@@ -784,45 +858,75 @@
       };
     }
 
-    function handleExcelUsersUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
+    function getAllActiveUsers() {
+      const mergedMap = new Map();
+      (appState.sheetUsers || []).forEach(u => {
+        if (u.kd_user) mergedMap.set(u.kd_user.toLowerCase(), { ...u, source: 'Google Sheets' });
+      });
+      (appState.localAddedUsers || []).forEach(u => {
+        if (u.kd_user) mergedMap.set(u.kd_user.toLowerCase(), { ...u, source: 'Admin Lokal' });
+      });
+      return Array.from(mergedMap.values());
+    }
 
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const data = new Uint8Array(e.target.result);
-          const workbook = XLSX.read(data, { type: 'array' });
-          const firstSheetName = workbook.SheetNames[0];
-          const worksheet = workbook.Sheets[firstSheetName];
-          const rawRows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+    async function syncUsersFromGoogleSheet(showAlert = false) {
+      const icon = document.getElementById('syncSheetIcon');
+      const statusText = document.getElementById('sheetSyncStatusText');
+      if (icon) icon.classList.add('fa-spin');
+      if (statusText) statusText.textContent = 'Menyinkronkan daftar personil dari Google Spreadsheet...';
 
-          const parsedUsers = rawRows
-            .map(normalizeRowKeys)
-            .filter(u => u.kd_user && u.nm_user);
+      try {
+        const cacheBuster = `&t=${Date.now()}`;
+        const response = await fetch(USERS_SPREADSHEET_CSV_URL + cacheBuster);
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const csvText = await response.text();
 
-          if (parsedUsers.length === 0) {
-            alert('Tidak ditemukan baris user valid. Pastikan kolom kd_user dan nm_user tersedia di sheet pertama.');
-            return;
-          }
+        const workbook = XLSX.read(csvText, { type: 'string' });
+        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
 
-          appState.excelUsers = parsedUsers;
-          saveState();
-          renderExcelUserUI();
-          alert(`Berhasil memuat ${parsedUsers.length} data user dari file Excel.`);
-        } catch (err) {
-          alert('Gagal membaca file Excel. Pastikan format file .xlsx, .xls, atau .csv valid.');
+        const parsedUsers = rawRows
+          .map(normalizeRowKeys)
+          .filter(u => u.kd_user && u.nm_user);
+
+        if (parsedUsers.length === 0) {
+          throw new Error('Data user kosong atau akses sheet belum publik.');
         }
-      };
-      reader.readAsArrayBuffer(file);
+
+        appState.sheetUsers = parsedUsers;
+        saveState();
+        renderExcelUserUI();
+
+        const nowTime = new Date().toTimeString().slice(0, 5);
+        if (statusText) {
+          statusText.textContent = `Tersinkron otomatis dengan Google Sheets (${parsedUsers.length} personil • Update ${nowTime} WIB).`;
+        }
+        if (showAlert) {
+          alert(`Sinkronisasi berhasil! ${parsedUsers.length} personil toko berhasil dimuat dari Google Spreadsheet.`);
+        }
+      } catch (err) {
+        renderExcelUserUI();
+        const cachedCount = getAllActiveUsers().length;
+        if (statusText) {
+          statusText.textContent = cachedCount > 0
+            ? `Mode cache aktif (${cachedCount} personil tersimpan). Pastikan Google Sheet diset "Anyone with the link: Viewer" untuk sync online.`
+            : `Belum dapat membaca Google Sheet. Pastikan pengaturan Share Google Sheet diset ke "Anyone with the link (Viewer)".`;
+        }
+        if (showAlert) {
+          alert('Gagal menarik data terbaru dari Google Spreadsheet. Pastikan pengaturan Share pada file Spreadsheet tersebut sudah diset ke "Anyone with the link" (Viewer).');
+        }
+      } finally {
+        if (icon) icon.classList.remove('fa-spin');
+      }
     }
 
     function loginWithExcelUser() {
       const kdInput = document.getElementById('loginKdUser').value.trim();
       const passInput = document.getElementById('loginPass').value.trim();
+      const allUsers = getAllActiveUsers();
 
-      if (!appState.excelUsers || appState.excelUsers.length === 0) {
-        alert('Silakan upload file Excel data user terlebih dahulu.');
+      if (allUsers.length === 0) {
+        alert('Daftar personil belum termuat. Klik tombol "Sync Sheet" dan pastikan Google Spreadsheet sudah diset publik (Anyone with the link: Viewer).');
         return;
       }
       if (!kdInput || !passInput) {
@@ -830,12 +934,12 @@
         return;
       }
 
-      const found = appState.excelUsers.find(
+      const found = allUsers.find(
         u => u.kd_user.toLowerCase() === kdInput.toLowerCase() && u.pass === passInput
       );
 
       if (!found) {
-        alert('Login gagal: kd_user atau pass tidak cocok dengan data di file Excel.');
+        alert('Login gagal: kd_user atau pass tidak cocok.');
         return;
       }
 
@@ -860,24 +964,123 @@
       renderExcelUserUI();
     }
 
+    function adminAddNewUser() {
+      if (!appState.loggedInUser || String(appState.loggedInUser.sec_level).trim() !== '99') {
+        alert('Akses ditolak: Hanya Super Admin (sec_level = 99) yang dapat menambah personil.');
+        return;
+      }
+
+      const kd_user = document.getElementById('adminNewKdUser').value.trim();
+      const nm_user = document.getElementById('adminNewNmUser').value.trim();
+      const pass = document.getElementById('adminNewPass').value.trim();
+      const sec_level = document.getElementById('adminNewSecLevel').value.trim();
+      const no_box = document.getElementById('adminNewNoBox').value.trim() || '1';
+      const voidFlag = document.getElementById('adminNewVoid').value.trim();
+      const returFlag = document.getElementById('adminNewRetur').value.trim();
+      const kd_store = document.getElementById('adminNewKdStore').value.trim() || appState.storeName || 'AM024';
+      const nlimit = document.getElementById('adminNewNlimit').value.trim() || '100000.00';
+
+      if (!kd_user || !nm_user || !pass) {
+        alert('Isi minimal kd_user, nm_user, dan pass.');
+        return;
+      }
+
+      const newUserObj = {
+        kd_user,
+        nm_user: nm_user.toUpperCase(),
+        pass,
+        sec_level,
+        no_box,
+        void: voidFlag,
+        retur: returFlag,
+        kd_store: kd_store.toUpperCase(),
+        nlimit
+      };
+
+      appState.localAddedUsers = (appState.localAddedUsers || []).filter(
+        u => u.kd_user.toLowerCase() !== kd_user.toLowerCase()
+      );
+      appState.localAddedUsers.push(newUserObj);
+
+      document.getElementById('adminNewKdUser').value = '';
+      document.getElementById('adminNewNmUser').value = '';
+      document.getElementById('adminNewPass').value = '';
+
+      saveState();
+      renderExcelUserUI();
+      playSuccessChime();
+      alert(`Personil ${newUserObj.nm_user} (KD: ${newUserObj.kd_user}) berhasil ditambahkan dan langsung dapat digunakan untuk login.`);
+    }
+
+    function adminRemoveLocalUser(kdUser) {
+      appState.localAddedUsers = (appState.localAddedUsers || []).filter(
+        u => u.kd_user.toLowerCase() !== String(kdUser).toLowerCase()
+      );
+      saveState();
+      renderExcelUserUI();
+    }
+
+    function copyUsersTsvForSheet() {
+      const usersToCopy = (appState.localAddedUsers && appState.localAddedUsers.length > 0)
+        ? appState.localAddedUsers
+        : getAllActiveUsers();
+
+      if (!usersToCopy.length) {
+        alert('Belum ada data user untuk disalin.');
+        return;
+      }
+
+      const lines = usersToCopy.map(u =>
+        [u.kd_user, u.nm_user, u.pass, u.sec_level, u.no_box || '1', u.void || 'f', u.retur || 'f', u.kd_store || 'AM024', u.nlimit || '100000.00'].join('\t')
+      );
+      const tsvText = lines.join('\n');
+
+      navigator.clipboard.writeText(tsvText).then(() => {
+        alert('Baris data user berhasil disalin! Silakan buka Google Sheets lalu tekan Ctrl+V (Paste) di baris kosong paling bawah.');
+      }).catch(() => {
+        prompt('Salin teks baris di bawah ini lalu tempel (Paste) ke Google Sheets:', tsvText);
+      });
+    }
+
     function renderExcelUserUI() {
       const countBadge = document.getElementById('excelUserCountBadge');
       const banner = document.getElementById('activeUserBanner');
       const infoText = document.getElementById('activeUserInfoText');
-      const totalUsers = (appState.excelUsers || []).length;
+      const adminPanel = document.getElementById('superAdminPanel');
+      const adminListBox = document.getElementById('adminUserListBox');
 
-      countBadge.textContent = `${totalUsers} User Dimuat`;
+      const allUsers = getAllActiveUsers();
+      const totalUsers = allUsers.length;
+
+      countBadge.textContent = `${totalUsers} Personil`;
       countBadge.className = totalUsers > 0
         ? 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300'
         : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200';
 
       if (appState.loggedInUser) {
         const u = appState.loggedInUser;
+        const isSuperAdmin = String(u.sec_level).trim() === '99';
         banner.classList.remove('hidden');
-        infoText.textContent = `Aktif: ${u.nm_user} (KD: ${u.kd_user} | Store: ${u.kd_store || '-'} | Level: ${u.sec_level || '-'} | Void: ${u.void || '-'} | Retur: ${u.retur || '-'} | Limit: ${u.nlimit || '-'})`;
+        infoText.textContent = `Aktif: ${u.nm_user} (KD: ${u.kd_user} | Store: ${u.kd_store || '-'} | Level: ${u.sec_level || '-'}${isSuperAdmin ? ' [SUPER ADMIN]' : ''})`;
+
+        if (isSuperAdmin) {
+          adminPanel.classList.remove('hidden');
+          adminListBox.innerHTML = allUsers.map(item => `
+            <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-slate-50 border border-slate-200">
+              <span class="truncate"><strong>${escapeHtml(item.kd_user)}</strong> - ${escapeHtml(item.nm_user)} (Lv.${escapeHtml(item.sec_level || '-')} • ${escapeHtml(item.kd_store || '-')})</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${item.source === 'Admin Lokal' ? 'bg-purple-100 text-purple-800' : 'bg-emerald-100 text-emerald-800'}">
+                ${item.source}
+                ${item.source === 'Admin Lokal' ? `<button type="button" onclick="adminRemoveLocalUser('${escapeHtml(item.kd_user)}')" class="ml-1 text-rose-600 font-black" title="Hapus">×</button>` : ''}
+              </span>
+            </div>
+          `).join('');
+        } else {
+          adminPanel.classList.add('hidden');
+        }
       } else {
         banner.classList.add('hidden');
         infoText.textContent = '';
+        adminPanel.classList.add('hidden');
       }
     }
 
